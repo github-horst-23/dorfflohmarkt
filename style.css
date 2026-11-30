@@ -471,3 +471,7 @@ h1.page-title{margin:0 0 22px;font:600 clamp(27px,3.4vw,38px)/1.12 Manrope,sans-
 .app-paused #drawer .drawer-group:has([data-page="anmeldung"]){display:none}
 .app-paused.survey-closed #drawer .drawer-group:has([data-page="nachbefragung"]){display:none}
 #drawer .drawer-group{flex-shrink:0}
+
+.downloads-content{padding-top:30px;max-width:900px}.downloads-content>p{line-height:1.6}.public-document-settings{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}.public-document-settings .registration-setting-row{margin-top:14px}.public-document-settings .registration-switch{flex-shrink:0}.app-paused.public-downloads-open main>#page-downloads.active{display:block!important}#publicDownloadsNav[hidden],#printMarketGuide[hidden],#downloadPublicMap[hidden],#downloadPublicList[hidden]{display:none!important}
+
+.map-snapshot-overlay{position:fixed;inset:0;z-index:20000;background:#f6f8fc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:auto;padding:12px}.map-snapshot-overlay>p{font-weight:700;color:var(--ink)}
