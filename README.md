@@ -12,7 +12,7 @@ Dieses Paket enthält die direkt auslieferbare Web-App mit Manifest, Service Wor
 
 Das ZIP selbst wird nicht als einzelne Datei veröffentlicht. Die versteckte Datei `.nojekyll` gehört ebenfalls in das Repository.
 
-Dieses Paket verwendet den Service-Worker-Cache **dorfflohmarkt-v106**. Ein vollständig geladener neuer Stand erscheint in der App als Updatehinweis. **Jetzt aktualisieren** aktiviert ihn; **Später** lässt die bisherige Version geöffnet und hält den Menüpunkt **App aktualisieren** bereit.
+Dieses Paket verwendet den Service-Worker-Cache **dorfflohmarkt-v107**. Ein vollständig geladener neuer Stand erscheint in der App als Updatehinweis. **Jetzt aktualisieren** aktiviert ihn; **Später** lässt die bisherige Version geöffnet und hält den Menüpunkt **App aktualisieren** bereit.
 
 ## Datenbank und Backend
 
@@ -40,4 +40,3 @@ Eine per `file://` geöffnete Datei unterstützt Installation, Service Worker un
 
 Die lokale Datei `TESTBERICHT.md` dokumentiert automatisierte und bereits ausgeführte Live-Prüfungen.
 
-Für PDF-Downloads zuerst `supabase-public-downloads-v105.sql` und danach `supabase-stored-downloads-v106.sql` im privaten Supabase-Projekt ausführen und anschließend das vollständige App-Paket veröffentlichen. Besucherfreigaben werden im Adminbereich unter **Drucken und exportieren** gesetzt.

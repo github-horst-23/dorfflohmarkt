@@ -294,7 +294,7 @@ $('#planFavoritesRoute').addEventListener('click',async()=>{
   }
 });
 function toast(text){const t=$('#toast');t.textContent=text;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2600)}
-function showPage(name){const page=['karte','anmeldung','favoriten','nachbefragung','downloads','hinweise','admin'].includes(name)?name:'karte';$$('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${page}`));$$('.nav-link').forEach(a=>a.classList.toggle('active',a.dataset.page===page));closeDrawer();window.scrollTo({top:0,behavior:'smooth'});if(page==='karte'&&townMap)setTimeout(()=>{townMap.invalidateSize({pan:false});applyStartupMapView()},80);if(page==='admin')refreshAdmin();if(page==='anmeldung')loadEventSettings();location.hash=page;renderAppActivity()}
+function showPage(name){const page=['karte','anmeldung','favoriten','nachbefragung','hinweise','admin'].includes(name)?name:'karte';$$('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${page}`));$$('.nav-link').forEach(a=>a.classList.toggle('active',a.dataset.page===page));closeDrawer();window.scrollTo({top:0,behavior:'smooth'});if(page==='karte'&&townMap)setTimeout(()=>{townMap.invalidateSize({pan:false});applyStartupMapView()},80);if(page==='admin')refreshAdmin();if(page==='anmeldung')loadEventSettings();location.hash=page;renderAppActivity()}
 const drawer=$('#drawer'),scrim=$('#scrim');function openDrawer(){const origin=$('#menuButton').getBoundingClientRect();drawer.style.setProperty('--menu-origin-x',`${origin.left+origin.width/2}px`);drawer.style.setProperty('--menu-origin-y',`${origin.top+origin.height/2}px`);drawer.inert=false;drawer.classList.add('open');scrim.classList.add('show');drawer.setAttribute('aria-hidden','false');$('#menuButton').setAttribute('aria-expanded','true');refreshPendingApplicationCount()}function closeDrawer(){drawer.inert=true;drawer.classList.remove('open');scrim.classList.remove('show');drawer.setAttribute('aria-hidden','true');$('#menuButton').setAttribute('aria-expanded','false')}
 drawer.inert=true;document.addEventListener('keydown',event=>{if(event.key==='Escape'&&drawer.classList.contains('open')){closeDrawer();$('#menuButton').focus()}});$('#menuButton').addEventListener('click',openDrawer);$('#closeMenu').addEventListener('click',closeDrawer);scrim.addEventListener('click',closeDrawer);$$('[data-page]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();showPage(el.dataset.page)}));$$('.brand[href="#karte"],.hero .primary-button').forEach(el=>el.addEventListener('click',e=>{if(el.classList.contains('brand')){e.preventDefault();showPage('karte')}else{e.preventDefault();document.querySelector('#karte-map').scrollIntoView({behavior:'smooth'})}}));
 $('#organizerHomepage').addEventListener('click',event=>{
@@ -382,8 +382,8 @@ function syncFoodDetails(form){
 }
 $$('[name="foodAvailable"]').forEach(radio=>radio.addEventListener('change',()=>syncFoodDetails(radio.closest('form'))));
 syncFoodDetails($('#registrationForm'));syncFoodDetails(adminManualForm);
-window.addEventListener('hashchange',()=>{const name=location.hash.slice(1);if(['karte','anmeldung','favoriten','nachbefragung','downloads','hinweise','admin'].includes(name)){$$('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));$$('.nav-link').forEach(a=>a.classList.toggle('active',a.dataset.page===name));if(name==='karte'&&townMap)setTimeout(()=>{townMap.invalidateSize({pan:false});applyStartupMapView()},80);if(name==='admin')refreshAdmin();if(name==='anmeldung')loadEventSettings();renderAppActivity()}});
-if(['#anmeldung','#favoriten','#nachbefragung','#downloads','#hinweise','#admin'].includes(location.hash)){const p=location.hash.slice(1);$$('.page').forEach(x=>x.classList.toggle('active',x.id===`page-${p}`))}
+window.addEventListener('hashchange',()=>{const name=location.hash.slice(1);if(['karte','anmeldung','favoriten','nachbefragung','hinweise','admin'].includes(name)){$$('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));$$('.nav-link').forEach(a=>a.classList.toggle('active',a.dataset.page===name));if(name==='karte'&&townMap)setTimeout(()=>{townMap.invalidateSize({pan:false});applyStartupMapView()},80);if(name==='admin')refreshAdmin();if(name==='anmeldung')loadEventSettings();renderAppActivity()}});
+if(['#anmeldung','#favoriten','#nachbefragung','#hinweise','#admin'].includes(location.hash)){const p=location.hash.slice(1);$$('.page').forEach(x=>x.classList.toggle('active',x.id===`page-${p}`))}
 const defaultMapCenter=[49.3186,8.3886],defaultMapZoom=15;
 let townMap=null,mapStartupViewPending=true;
 function applyStartupMapView(){
@@ -423,9 +423,9 @@ if(window.L){
     });
     mapResizeObserver.observe($('#mapCanvas'));
   }
-  const streetLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,crossOrigin:true,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+  const streetLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
   const aerialLayer=L.tileLayer.wms('https://geo4.service24.rlp.de/wms/rp_dop20.fcgi',{
-    crossOrigin:true,layers:'rp_dop20',format:'image/png',transparent:false,version:'1.1.1',maxZoom:19,
+    layers:'rp_dop20',format:'image/png',transparent:false,version:'1.1.1',maxZoom:19,
     bounds:[[48.897996,6.037773],[51.000893,8.617703]],
     attribution:`&copy; <a href="https://lvermgeo.rlp.de/geodaten-geoshop/open-data" target="_blank" rel="noopener noreferrer">GeoBasis-DE / LVermGeoRP ${new Date().getFullYear()}</a>, <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener noreferrer">dl-de/by-2-0</a> [Daten bearbeitet]`
   });
@@ -706,88 +706,19 @@ $('#surveyForm').addEventListener('submit',async event=>{
   finally{button.disabled=false}
 });
 
-let publicDownloads={map:false,list:false,map_generated_at:null,list_generated_at:null},documentDownloadBusy=false,publicationSaving=false;
-function renderPublicDownloads(){
- const any=publicDownloads.map||publicDownloads.list;
- $('#publicDownloadsNav').hidden=!any;$('#printMarketGuide').hidden=!any;
- $('#downloadPublicMap').hidden=!publicDownloads.map;$('#downloadPublicList').hidden=!publicDownloads.list;
- for(const [kind,id] of [['map','publishMapDownload'],['list','publishListDownload']])$('#'+id).setAttribute('aria-checked',String(publicDownloads[kind]));
- document.body.classList.toggle('public-downloads-open',any);renderAppActivity();
+function printStandDocument(mode){
+  const title=mode==='guide'?'Dorfflohmarkt Dudenhofen – Flohmarktplan':'Dorfflohmarkt Dudenhofen – Standliste';
+  const appUrl='https://www.dorfflohmarkt-dudenhofen.de/';
+  const sorted=[...stands].sort((a,b)=>standArea(a).localeCompare(standArea(b))||compareStandAddresses(a,b));
+  const rows=sorted.map((stand,index)=>`<tr><td>${index+1}</td><td>${escapeHtml(standArea(stand)==='north'?'Nord':'Süd')}</td><td>${escapeHtml(streetAddress(stand.address))}</td><td>${escapeHtml((stand.categories||[]).join(' · '))}</td><td>${escapeHtml(stand.food_available==='Ja'?(stand.food_description||'Ja'):'–')}</td></tr>`).join('');
+  const qr=`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(appUrl)}`;
+  const popup=window.open('','_blank');if(!popup){toast('Druckansicht wurde vom Browser blockiert. Pop-ups für diese Seite erlauben.');return}popup.opener=null;
+  popup.document.write(`<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${title}</title><style>@page{size:A4;margin:12mm}body{font:10pt Arial,sans-serif;color:#18345e}header{display:flex;justify-content:space-between;align-items:start;border-bottom:3px solid #1749a5;padding-bottom:8mm;margin-bottom:7mm}h1{font-size:20pt;margin:0 0 3mm}p{margin:1mm 0}img{width:28mm;height:28mm}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #ccd5e4;padding:2.5mm 2mm;text-align:left;vertical-align:top}th{background:#eaf0fb;font-size:9pt}tr{break-inside:avoid}td:nth-child(1){width:8mm}td:nth-child(2){width:12mm}td:nth-child(3){width:35mm;font-weight:700}.note{font-size:8pt;color:#52647f}@media print{button{display:none}}</style></head><body><header><div><h1>${title}</h1><p>${sorted.length} veröffentlichte Stände · getrennt durch die B39</p><p class="note">Aktuelle Karte, Filter und Favoriten: ${appUrl}</p><button onclick="print()">Drucken</button></div><img src="${qr}" alt="QR-Code zur Dorfflohmarkt-App" referrerpolicy="no-referrer"></header><table><thead><tr><th>Nr.</th><th>Gebiet</th><th>Adresse</th><th>Angebote</th><th>Verpflegung</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
+  popup.document.close();setTimeout(()=>popup.print(),900);
 }
-async function loadPublicDownloadSettings(){
- if(!supabaseClient)return;
- const {data,error}=await supabaseClient.rpc('public_download_settings');
- publicDownloads={map:!error&&data?.map===true,list:!error&&data?.list===true,map_generated_at:data?.map_generated_at||null,list_generated_at:data?.list_generated_at||null};renderPublicDownloads();
- const stamp=value=>value?new Date(value).toLocaleString('de-DE',{timeZone:'Europe/Berlin'}):'noch nicht erstellt';
- $('#publicDownloadStatus').textContent=error?'Downloads derzeit nicht verfügbar.':`Karte: ${stamp(publicDownloads.map_generated_at)} · Liste: ${stamp(publicDownloads.list_generated_at)}. Die PDFs werden vom Organisationsteam manuell aktualisiert.`;
- $('#documentPublicationStatus').textContent=error?'Download-Funktion noch nicht eingerichtet. Bitte Supabase-Migration v106 ausführen.':`Zuletzt erstellt – Karte: ${stamp(publicDownloads.map_generated_at)} · Liste: ${stamp(publicDownloads.list_generated_at)}.`;
- for(const [kind,id] of [['map','publishMapDownload'],['list','publishListDownload']])$('#'+id).disabled=Boolean(error)||publicationSaving||(!publicDownloads[kind]&&!publicDownloads[kind+'_generated_at']);
-}
-async function snapshotExistingMap(snapshot){
- if(!townMap||!makeMapPin||typeof window.html2canvas!=='function')throw new Error('Der Lageplan ist nicht verfügbar. Bitte Internetverbindung und Kartenanzeige prüfen.');
- const node=$('#mapCanvas'),parent=node.parentNode,next=node.nextSibling,oldStyle=node.getAttribute('style'),center=townMap.getCenter(),zoom=townMap.getZoom(),startup=mapStartupViewPending;
- const oldMarkers=[...standPinMarkers],temporary=[],layers=[],images=[];const placeholder=document.createComment('map-snapshot-placeholder');parent.insertBefore(placeholder,node);
- const overlay=document.createElement('div');overlay.className='map-snapshot-overlay';const title=document.createElement('p');title.textContent='Lageplan-Snapshots werden erstellt. Bitte kurz warten …';overlay.append(title);document.body.append(overlay);
- let tileFailed=false;const failed=()=>tileFailed=true;townMap.eachLayer(layer=>{if(layer instanceof L.GridLayer){layers.push(layer);layer.on('tileerror',failed)}});
- try{
-  mapStartupViewPending=false;townMap.closePopup();oldMarkers.forEach(marker=>townMap.removeLayer(marker));
-  overlay.append(node);const width=Math.min(1108,window.innerWidth-24),height=Math.round(width*165/277);node.style.setProperty('width',width+'px','important');node.style.setProperty('height',height+'px','important');node.style.setProperty('flex','none','important');townMap.invalidateSize({pan:false});
-  const rows=window.DorfPublicDocuments.prepare(snapshot);
-  for(const key of ['north','south']){
-   temporary.splice(0).forEach(marker=>townMap.removeLayer(marker));tileFailed=false;
-   const selected=rows.filter(s=>window.DorfPublicDocuments.area(s)===key);
-   selected.forEach(s=>temporary.push(L.marker([s.lat,s.lng],{icon:makeMapPin({favorite:false,food:s.food_available}),title:s.address}).addTo(townMap)));
-   const bounds=selected.length?L.latLngBounds(selected.map(s=>[s.lat,s.lng])).pad(.12):L.latLngBounds(key==='north'?[[49.315,8.365],[49.331,8.398]]:[[49.300,8.365],[49.315,8.398]]);
-   townMap.fitBounds(bounds,{animate:false,padding:[28,28],maxZoom:16});
-   title.textContent='Lageplan '+(key==='north'?'Nord':'Süd')+' wird aufgenommen …';
-   const deadline=Date.now()+20000;
-   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-   while(layers.some(layer=>layer.isLoading())||[...node.querySelectorAll('img')].some(img=>!img.complete)){
-    if(Date.now()>deadline)throw new Error('Die Kartenbilder wurden nicht rechtzeitig geladen. Bitte später erneut versuchen.');await new Promise(resolve=>setTimeout(resolve,80));
-   }
-   if(tileFailed||!node.querySelector('.leaflet-tile')||[...node.querySelectorAll('.leaflet-tile')].some(img=>!img.naturalWidth))throw new Error('Kartenbilder fehlen. Es wurde kein unvollständiges Karten-PDF gespeichert.');
-   const canvas=await window.html2canvas(node,{useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,scale:2});
-   images.push({area:key,url:canvas.toDataURL('image/jpeg',.92),attribution:node.querySelector('.leaflet-control-attribution')?.textContent||'Kartenausschnitt des Lageplans'});
-  }
-  return images;
- }finally{
-  temporary.forEach(marker=>townMap.removeLayer(marker));layers.forEach(layer=>layer.off('tileerror',failed));
-  parent.insertBefore(node,placeholder);placeholder.remove();if(oldStyle===null)node.removeAttribute('style');else node.setAttribute('style',oldStyle);
-  overlay.remove();oldMarkers.forEach(marker=>marker.addTo(townMap));townMap.invalidateSize({pan:false});townMap.setView(center,zoom,{animate:false});mapStartupViewPending=startup;
- }
-}
-async function downloadStandDocument(kind,isAdmin=false){
- if(documentDownloadBusy)return;
- const status=$(isAdmin?'#documentDownloadStatus':'#publicDownloadStatus');if(!supabaseClient){status.textContent='Downloads sind gerade nicht erreichbar.';return}
- documentDownloadBusy=true;const buttons=['#printPublicStandList','#printAdminMarketGuide','#downloadPublicMap','#downloadPublicList'];buttons.forEach(id=>$(id).disabled=true);
- try{
-  const file=kind==='map'?'Dorfflohmarkt-Karte-Nord-Sued.pdf':'Dorfflohmarkt-Standliste.pdf';
-  if(!isAdmin){
-   status.textContent='Veröffentlichtes PDF wird geladen …';const {data,error}=await supabaseClient.storage.from('market-documents').download(kind+'.pdf');if(error)throw error;
-   downloadPrivateFile(data,'application/pdf',file);status.textContent='Veröffentlichtes PDF heruntergeladen.';return;
-  }
-  status.textContent='Aktuelle veröffentlichte Stände werden für die Erstellung geladen …';
-  const {data,error}=await supabaseClient.rpc('public_document_snapshot',{p_kind:kind});if(error)throw error;if(!data||!Array.isArray(data.stands))throw new Error('Ungültige Standdaten.');
-  const pdf=kind==='map'?window.DorfPublicDocuments.map(data,await snapshotExistingMap(data)):window.DorfPublicDocuments.list(data);
-  status.textContent='Fertiges PDF wird gespeichert …';const buffer=pdf.output('arraybuffer');
-  const {error:uploadError}=await supabaseClient.storage.from('market-documents').upload(kind+'.pdf',new Blob([buffer],{type:'application/pdf'}),{upsert:true,contentType:'application/pdf',cacheControl:'0'});if(uploadError)throw uploadError;
-  const {error:stampError}=await supabaseClient.from('event_settings').update({[kind==='map'?'public_map_generated_at':'public_list_generated_at']:data.generated_at}).eq('id',true).select('id').single();if(stampError)throw stampError;
-  await loadPublicDownloadSettings();downloadPrivateFile(buffer,'application/pdf',file);
-  const missing=window.DorfPublicDocuments.prepare(data).filter(s=>window.DorfPublicDocuments.area(s)==='unknown').length;
-  status.textContent='PDF erstellt und gespeichert. Dieser Stand bleibt bis zur nächsten manuellen Erstellung verfügbar.'+(missing?` ${missing} Stände ohne gültige Position stehen nur in der Liste.`:'');
- }catch(error){status.textContent='PDF konnte nicht erstellt oder geladen werden. '+(error?.message||'Bitte Verbindung und Einrichtung prüfen.');}
- finally{documentDownloadBusy=false;buttons.forEach(id=>$(id).disabled=false)}
-}
-$('#printMarketGuide').addEventListener('click',()=>showPage('downloads'));
-$('#printPublicStandList').addEventListener('click',()=>downloadStandDocument('list',true));
-$('#printAdminMarketGuide').addEventListener('click',()=>downloadStandDocument('map',true));
-$('#downloadPublicMap').addEventListener('click',()=>downloadStandDocument('map'));
-$('#downloadPublicList').addEventListener('click',()=>downloadStandDocument('list'));
-for(const [kind,id,column] of [['map','publishMapDownload','public_map_download'],['list','publishListDownload','public_list_download']])$('#'+id).addEventListener('click',async()=>{
- if(!supabaseClient||publicationSaving)return;publicationSaving=true;$('#'+id).disabled=true;
- const {error}=await supabaseClient.from('event_settings').update({[column]:!publicDownloads[kind]}).eq('id',true).select('id').single();
- publicationSaving=false;await loadPublicDownloadSettings();if(error)$('#documentPublicationStatus').textContent='Freigabe konnte nicht gespeichert werden. Bitte Adminrechte und Verbindung prüfen.';
-});
+$('#printMarketGuide').addEventListener('click',()=>printStandDocument('guide'));
+$('#printPublicStandList').addEventListener('click',()=>printStandDocument('list'));
+$('#printAdminMarketGuide').addEventListener('click',()=>printStandDocument('guide'));
 
 const adminDashboard=$('#adminDashboard');
 const adminLoginMessage=$('#adminLoginMessage');
@@ -1031,7 +962,7 @@ async function refreshAdmin(){
   if(adminSessionId!==(session?.user.id||null)){adminSessionId=session?.user.id||null;adminSessionVersion++;pendingCountSequence++;$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true;clearDeleteConfirmation();}
   adminLoginForm.hidden=Boolean(session);adminDashboard.hidden=!session;
   renderGeocodingReport();
-  if(session){loadApplications();loadAdminPublishedStands();loadEventSettings();loadWithdrawalRequests();loadRecycleBin();loadAuditLog();loadSurveyResults();loadPublicDownloadSettings()}
+  if(session){loadApplications();loadAdminPublishedStands();loadEventSettings();loadWithdrawalRequests();loadRecycleBin();loadAuditLog();loadSurveyResults()}
   else{setPendingApplicationCount(null);adminApplications.innerHTML='';$('#withdrawalRequests').textContent='';$('#withdrawalCount').textContent='–';updateAdminTodoCount();$('#exportStatus').textContent='';$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true}
 }
 adminLoginForm.addEventListener('submit',async e=>{
@@ -1406,7 +1337,7 @@ $('#exportStands').addEventListener('click',async event=>{
 });
 
 function renderAppActivity(){
-  const paused=appActive!==true,isAllowedPage=location.hash==='#admin'||(location.hash==='#nachbefragung'&&surveyOpen===true)||(location.hash==='#downloads'&&(publicDownloads.map||publicDownloads.list));
+  const paused=appActive!==true,isAllowedPage=location.hash==='#admin'||(location.hash==='#nachbefragung'&&surveyOpen===true);
   document.body.classList.toggle('app-paused',paused);
   $('#appUnavailable').hidden=!paused||isAllowedPage;
   $('#appUnavailable h1').textContent=appActive===false?'Der Dorfflohmarkt ist derzeit nicht aktiv':'App-Status derzeit nicht verfügbar';
@@ -1481,6 +1412,3 @@ $('#deleteAllConfirmation').addEventListener('submit',async event=>{
   finally{deleteAllBusy=false;form.querySelectorAll('button,input').forEach(el=>el.disabled=false)}
 });
 
-void loadPublicDownloadSettings();
-supabaseClient?.channel('public-download-settings').on('postgres_changes',{event:'UPDATE',schema:'public',table:'event_settings'},()=>void loadPublicDownloadSettings()).subscribe();
-setInterval(()=>{if(document.visibilityState==='visible')void loadPublicDownloadSettings()},SUPABASE_REFRESH_INTERVAL);
