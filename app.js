@@ -386,6 +386,35 @@ window.addEventListener('hashchange',()=>{const name=location.hash.slice(1);if([
 if(['#anmeldung','#favoriten','#nachbefragung','#hinweise','#admin'].includes(location.hash)){const p=location.hash.slice(1);$$('.page').forEach(x=>x.classList.toggle('active',x.id===`page-${p}`))}
 const defaultMapCenter=[49.3186,8.3886],defaultMapZoom=15;
 let townMap=null,mapStartupViewPending=true;
+const mapCard=$('#mapCard'),mapFullscreenButton=$('#mapFullscreen');
+let mapFullscreenPlaceholder=null;
+function setMapFullscreen(open){
+  if(open===mapCard.classList.contains('map-fullscreen'))return;
+  if(open){
+    mapFullscreenPlaceholder=document.createComment('map-position');
+    mapCard.before(mapFullscreenPlaceholder);document.body.append(mapCard);
+    mapCard.setAttribute('role','dialog');mapCard.setAttribute('aria-modal','true');mapCard.setAttribute('aria-label','Lageplan im Vollbild');
+  }
+  mapCard.classList.toggle('map-fullscreen',open);document.body.classList.toggle('map-fullscreen-open',open);
+  mapFullscreenButton.setAttribute('aria-expanded',String(open));
+  mapFullscreenButton.setAttribute('aria-label',open?'Karten-Vollbild schließen':'Karte im Vollbild öffnen');
+  mapFullscreenButton.innerHTML=open?'✕ <span>Schließen</span>':'⛶ <span>Vollbild</span>';
+  if(!open){mapFullscreenPlaceholder.replaceWith(mapCard);mapFullscreenPlaceholder=null;mapCard.removeAttribute('role');mapCard.removeAttribute('aria-modal');mapCard.removeAttribute('aria-label')}
+  mapFullscreenButton.focus();requestAnimationFrame(()=>townMap?.invalidateSize({pan:false}));
+}
+mapFullscreenButton.addEventListener('click',()=>setMapFullscreen(!mapCard.classList.contains('map-fullscreen')));
+document.addEventListener('keydown',event=>{
+  if(!mapCard.classList.contains('map-fullscreen'))return;
+  if(event.key==='Escape'){event.preventDefault();setMapFullscreen(false)}
+  if(event.key==='Tab'){
+    const nodes=[...mapCard.querySelectorAll('button:not(:disabled),input:not(:disabled),a[href],[tabindex="0"]')].filter(el=>el.getClientRects().length);
+    const first=nodes[0],last=nodes[nodes.length-1];
+    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}
+    else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}
+  }
+});
+window.addEventListener('hashchange',()=>setMapFullscreen(false));
+
 function applyStartupMapView(){
   if(!townMap||!mapStartupViewPending||!$('#mapCanvas').clientWidth||!$('#mapCanvas').clientHeight)return;
   townMap.invalidateSize({pan:false});
