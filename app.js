@@ -607,24 +607,46 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   setInterval(checkForAppUpdate,60000);
 }
 
-let installPrompt;
-const installButton = $('#installButton');
-window.addEventListener('beforeinstallprompt', (event) => {
-  event.preventDefault();
-  installPrompt = event;
-  installButton.hidden = false;
+let installPrompt=null;
+const installButton=$('#installButton'),installDialog=$('#installDialog'),installNow=$('#installNow');
+const installedDisplay=window.matchMedia('(display-mode: standalone)');
+let appInstalled=installedDisplay.matches||navigator.standalone===true,installOfferShown=false;
+try{installOfferShown=sessionStorage.getItem('dorf-install-offer')==='seen'}catch{}
+function rememberInstallOffer(){installOfferShown=true;try{sessionStorage.setItem('dorf-install-offer','seen')}catch{}}
+function updateInstallOffer(){
+  installButton.hidden=appInstalled;
+  installNow.hidden=appInstalled||!installPrompt;
+  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  $('#installInstructions').textContent=installPrompt?'Mit „App installieren“ öffnest du die Installationsabfrage deines Browsers.':ios?'Auf iPhone oder iPad: Öffne die Seite in Safari, tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“.':'Öffne das Browsermenü und wähle, falls angeboten, „App installieren“ oder „Zum Startbildschirm hinzufügen“. Falls diese Option fehlt oder die App bereits installiert ist, kannst du direkt im Browser fortfahren.';
+}
+function showInstallOffer(manual=false){
+  if(appInstalled||(!manual&&(installOfferShown||location.hash==='#admin'))||!/^https?:$/.test(location.protocol))return;
+  updateInstallOffer();
+  if(!installDialog.open){installDialog.showModal();rememberInstallOffer()}
+}
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();installPrompt=event;
+  if(!installedDisplay.matches&&navigator.standalone!==true)appInstalled=false;
+  updateInstallOffer();showInstallOffer();
 });
-installButton.addEventListener('click', async () => {
-  if (!installPrompt) return;
-  installPrompt.prompt();
-  await installPrompt.userChoice;
-  installPrompt = null;
-  installButton.hidden = true;
-});
-window.addEventListener('appinstalled', () => {
-  installButton.hidden = true;
+async function requestAppInstallation(){
+  const prompt=installPrompt;if(!prompt)return;
+  installPrompt=null;installNow.hidden=true;installButton.hidden=true;
+  installDialog.close();
+  try{await prompt.prompt();const choice=await prompt.userChoice;if(choice.outcome==='accepted')appInstalled=true}
+  catch{toast('Die Installation konnte nicht gestartet werden. Bitte nutze das Browsermenü.')}
+  finally{updateInstallOffer()}
+}
+installNow.addEventListener('click',requestAppInstallation);
+installButton.addEventListener('click',()=>showInstallOffer(true));
+$('#installLater').addEventListener('click',()=>installDialog.close());
+installDialog.addEventListener('cancel',rememberInstallOffer);
+window.addEventListener('appinstalled',()=>{
+  appInstalled=true;installPrompt=null;installDialog.close();updateInstallOffer();
   toast('Die App wurde installiert. Viel Freude beim Entdecken!');
 });
+installedDisplay.addEventListener('change',event=>{if(event.matches){appInstalled=true;installDialog.close();updateInstallOffer()}});
+updateInstallOffer();showInstallOffer();
 
 // Öffentliche Live-Liste und Moderation via Supabase Auth + Row Level Security.
 let standRefreshSequence=0,lastStandRefreshAt=0;
