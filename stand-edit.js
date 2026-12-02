@@ -1,22 +1,26 @@
 // Standbetreiber reichen ausschließlich öffentliche Standfelder zur Prüfung ein.
 const standEditPanel=document.createElement('details');
 standEditPanel.className='admin-manual-entry stand-edit-panel';
-standEditPanel.innerHTML=`<summary>Meinen Stand bearbeiten</summary><p>Mit deiner Anmeldenummer und persönlichen Lösch-/Abmeldephrase kannst du Änderungen beantragen. Jede Anpassung muss vom Organisationsteam freigegeben werden. Bis dahin bleibt dein bisheriger Stand veröffentlicht.</p>
+standEditPanel.innerHTML=`<summary>Meinen Stand bearbeiten</summary><p>Mit deiner Anmeldenummer und persönlichen Lösch-/Abmeldephrase kannst du Änderungen beantragen. Jede Anpassung muss vom Organisationsteam freigegeben werden. Bis dahin bleibt dein bisheriger Stand veröffentlicht. Hier kannst du am Flohmarkttag auch ein Standfoto einreichen.</p>
 <form id="standEditAccess"><label>Anmeldenummer<input name="registrationId" required autocomplete="off" maxlength="36"></label><label>Persönliche Lösch-/Abmeldephrase<input name="phrase" type="password" required autocomplete="off" maxlength="500"></label><button class="primary-button" type="submit">Stand zum Bearbeiten laden</button></form><p id="standEditStatus" role="status"></p>
 <form id="standEditForm" hidden><label>Straße und Hausnummer <small class="required-note">Pflichtfeld</small><input name="address" required maxlength="90"></label><div id="standEditCategories"></div><fieldset><legend>Verpflegung anbieten?</legend><label><input type="radio" name="foodAvailable" value="Ja" required> Ja</label><label><input type="radio" name="foodAvailable" value="Nein" required> Nein</label></fieldset><label>Welche Verpflegung?<input name="foodDescription" maxlength="500"></label><label>Beschreibung (optional)<textarea name="description" maxlength="1000" rows="3"></textarea></label><button class="primary-button" type="submit">Änderungen zur Freigabe einreichen</button><button class="secondary-button" id="cancelStandEdit" type="button">Bearbeitung beenden</button></form>`;
 $('#page-anmeldung .form-shell').append(standEditPanel);
 const standEditForm=$('#standEditForm'),standEditAccess=$('#standEditAccess'),standEditStatus=$('#standEditStatus');
+const standEditExit=$('#cancelStandEdit');standEditPanel.append(standEditExit);standEditExit.hidden=true;
 // Kopiere die vorhandene Kategorienstruktur. Kommas bleiben Teil des Kategorienamens.
 for(const group of $$('#registrationForm .category-group')){
  const copy=group.cloneNode(true);copy.open=false;copy.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
  copy.querySelectorAll('input').forEach(input=>input.checked=false);$('#standEditCategories').append(copy);
 }
 let standEditCredentials=null,standEditBase=null,standEditSequence=0;
+function getStandEditCredentials(){return standEditCredentials?{...standEditCredentials}:null}
+function notifyStandEditor(){window.dispatchEvent(new CustomEvent('stand-editor-change'))}
 function clearStandEditor(){
  standEditSequence++;standEditCredentials=null;standEditBase=null;
  standEditAccess.reset();standEditForm.reset();standEditForm.hidden=true;standEditAccess.hidden=false;
  standEditAccess.querySelector('button').disabled=false;standEditForm.querySelector('button[type="submit"]').disabled=false;
  $('#standEditCategories').querySelectorAll('[data-extra-category]').forEach(node=>node.remove());
+ standEditExit.hidden=true;notifyStandEditor();
 }
 function standEditError(error){
  const message=error?.message||'';
@@ -53,8 +57,9 @@ standEditAccess.addEventListener('submit',async event=>{
   if(sequence!==standEditSequence)return;
   if(error){standEditStatus.textContent=standEditError(error);return}
   if(!result?.stand){standEditStatus.textContent=standEditAuthFailure();return}
-  if(result.pending){standEditStatus.textContent='Es liegt bereits ein Änderungsantrag vor. Dein bisheriger Stand bleibt bis zur Freigabe unverändert.';standEditAccess.elements.phrase.value='';return}
-  standEditCredentials={id,phrase};standEditBase=result.stand;standEditAccess.elements.phrase.value='';renderStandEditor(result.stand);standEditStatus.textContent='Ändere deine Standangaben und reiche sie anschließend zur Freigabe ein.';
+  standEditCredentials={id,phrase};standEditBase=result.stand;standEditAccess.elements.phrase.value='';standEditAccess.hidden=true;standEditExit.hidden=false;notifyStandEditor();
+  if(result.pending){standEditBase=null;standEditForm.hidden=true;standEditStatus.textContent='Es liegt bereits ein Änderungsantrag vor. Dein bisheriger Stand bleibt bis zur Freigabe unverändert. Ein Standfoto kannst du am Flohmarkttag trotzdem separat einreichen.';return}
+  renderStandEditor(result.stand);standEditStatus.textContent='Ändere deine Standangaben oder reiche am Flohmarkttag ein Foto ein. Beides benötigt eine eigene Freigabe.';
  }catch{if(sequence===standEditSequence)standEditStatus.textContent='Verbindung fehlgeschlagen. Bitte später erneut versuchen.'}
  finally{if(sequence===standEditSequence)button.disabled=false}
 });
@@ -69,7 +74,7 @@ standEditForm.addEventListener('submit',async event=>{
   if(sequence!==standEditSequence)return;
   if(error){standEditStatus.textContent=standEditError(error);return}
   if(accepted!==true){clearStandEditor();standEditStatus.textContent=standEditAuthFailure();return}
-  clearStandEditor();standEditStatus.textContent='Dein Änderungsantrag wurde gespeichert. Erst nach Adminfreigabe werden die neuen Angaben veröffentlicht.';
+  standEditForm.reset();standEditForm.hidden=true;standEditBase=null;standEditStatus.textContent='Dein Änderungsantrag wurde gespeichert. Erst nach Adminfreigabe werden die neuen Angaben veröffentlicht. Ein Foto kannst du am Flohmarkttag weiterhin separat einreichen.';
  }catch{if(sequence===standEditSequence)standEditStatus.textContent='Verbindung fehlgeschlagen. Deine Eingaben bleiben erhalten.'}
  finally{if(sequence===standEditSequence)button.disabled=false}
 });

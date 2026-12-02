@@ -167,7 +167,7 @@ function streetAddress(address,fallback='Standadresse folgt'){
 function localStandAddress(address){const street=streetAddress(address,'');return street?`${street}, 67373 Dudenhofen`:'67373 Dudenhofen'}
 function card(s){
   const liked=favorites.includes(s.id),heading=streetAddress(s.address);
-  return `<article class="stand-card"><div class="stand-card-top"><h3>${escapeHtml(heading)}</h3><button class="favorite-toggle ${liked?'active':''}" data-fav="${escapeHtml(s.id)}" aria-label="${liked?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'}: ${escapeHtml(heading)}">${liked?'★':'☆'}</button></div><details class="stand-public-details"><summary>Standdetails</summary><dl><dt>Alle Angebote</dt><dd>${(s.categories||[]).length?`<ul>${s.categories.map(category=>`<li>${escapeHtml(category)}</li>`).join('')}</ul>`:'Keine Angaben.'}</dd><dt>Verpflegung</dt><dd>${s.food_available==='Ja'?escapeHtml(s.food_description||'Verpflegung wird angeboten.'):'Keine Verpflegung.'}</dd></dl></details></article>`;
+  return `<article class="stand-card"><div class="stand-card-top"><h3>${escapeHtml(heading)}</h3><button class="favorite-toggle ${liked?'active':''}" data-fav="${escapeHtml(s.id)}" aria-label="${liked?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'}: ${escapeHtml(heading)}">${liked?'★':'☆'}</button></div><details class="stand-public-details"><summary>Standdetails</summary><dl><dt>Alle Angebote</dt><dd>${(s.categories||[]).length?`<ul>${s.categories.map(category=>`<li>${escapeHtml(category)}</li>`).join('')}</ul>`:'Keine Angaben.'}</dd><dt>Verpflegung</dt><dd>${s.food_available==='Ja'?escapeHtml(s.food_description||'Verpflegung wird angeboten.'):'Keine Verpflegung.'}</dd></dl>${globalThis.DorfStandPhotos?.button(s.id)||''}</details></article>`;
 }
 const b39Divider=[[8.35,49.31555],[8.365,49.3153],[8.38,49.31475],[8.395,49.31425],[8.41,49.3139]];
 function b39LatitudeAt(longitude){
@@ -528,7 +528,7 @@ function refreshStandPins(){
     const label=[s.address,...features].join(' · ');
     const marker=L.marker([s.lat,s.lng],{icon:makeMapPin({favorite,food}),title:label,standId:s.id}).addTo(townMap);
     marker.getElement()?.setAttribute('aria-label',label);
-    marker.bindPopup(`<strong>${escapeHtml(streetAddress(s.address))}</strong><div class="map-popup-categories">${(s.categories||[]).map(category=>`<span class="tag">${escapeHtml(category)}</span>`).join('')||'<span>Keine Kategorien angegeben.</span>'}</div><button type="button" class="map-popup-favorite secondary-button" data-map-fav="${escapeHtml(s.id)}" aria-pressed="${favorite}">${favorite?'★ Aus Favoriten entfernen':'☆ Als Favorit speichern'}</button>${features.length?`<p class="map-popup-features">${escapeHtml(features.join(' · '))}</p>`:''}${food&&s.food_description?`<p class="map-popup-food">${escapeHtml(s.food_description)}</p>`:''}`);
+    marker.bindPopup(`<strong>${escapeHtml(streetAddress(s.address))}</strong><div class="map-popup-categories">${(s.categories||[]).map(category=>`<span class="tag">${escapeHtml(category)}</span>`).join('')||'<span>Keine Kategorien angegeben.</span>'}</div>${globalThis.DorfStandPhotos?.button(s.id)||''}<button type="button" class="map-popup-favorite secondary-button" data-map-fav="${escapeHtml(s.id)}" aria-pressed="${favorite}">${favorite?'★ Aus Favoriten entfernen':'☆ Als Favorit speichern'}</button>${features.length?`<p class="map-popup-features">${escapeHtml(features.join(' · '))}</p>`:''}${food&&s.food_description?`<p class="map-popup-food">${escapeHtml(s.food_description)}</p>`:''}`);
     standPinMarkers.push(marker);
   });
   updateMapStandCount();
@@ -1013,8 +1013,8 @@ async function refreshAdmin(){
   if(adminSessionId!==(session?.user.id||null)){adminSessionId=session?.user.id||null;adminSessionVersion++;pendingCountSequence++;$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true;clearDeleteConfirmation();}
   adminLoginForm.hidden=Boolean(session);adminDashboard.hidden=!session;
   renderGeocodingReport();
-  if(session){loadApplications();loadAdminPublishedStands();loadEventSettings();loadWithdrawalRequests();loadRecycleBin();loadAuditLog();loadSurveyResults();loadStandEdits()}
-  else{setPendingApplicationCount(null);adminApplications.innerHTML='';$('#withdrawalRequests').textContent='';$('#standEditRequests').textContent='';$('#standEditCount').textContent='–';$('#withdrawalCount').textContent='–';updateAdminTodoCount();$('#exportStatus').textContent='';$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true}
+  if(session){loadApplications();loadAdminPublishedStands();loadEventSettings();loadWithdrawalRequests();loadRecycleBin();loadAuditLog();loadSurveyResults();loadStandEdits();window.DorfStandPhotos?.loadAdmin()}
+  else{setPendingApplicationCount(null);adminApplications.innerHTML='';$('#withdrawalRequests').textContent='';$('#standEditRequests').textContent='';$('#adminStandPhotos').textContent='';$('#standPhotoCount').textContent='–';$('#standEditCount').textContent='–';$('#withdrawalCount').textContent='–';updateAdminTodoCount();$('#exportStatus').textContent='';$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true}
 }
 adminLoginForm.addEventListener('submit',async e=>{
   e.preventDefault();if(!supabaseClient){adminStatus(adminLoginMessage,'Supabase ist noch nicht eingerichtet.');return}
@@ -1194,8 +1194,8 @@ $('#deleteSurveyResponses').addEventListener('click',async()=>{
 function updateAdminTodoCount(){
   const badge=$('#drawerAdminCount');
   const counts=['#pendingRegistrationsCount','#withdrawalCount','#geocodingReportCount','#qualityIssueCount'].map(selector=>$(selector).textContent.trim());
-  const known=counts.every(value=>/^\d+$/.test(value))&&/^\d+$/.test($('#standEditCount')?.textContent.trim()||'0');
-  counts.push($('#standEditCount')?.textContent.trim()||'0');
+  counts.push($('#standEditCount')?.textContent.trim()||'0',$('#standPhotoCount')?.textContent.trim()||'0');
+  const known=counts.every(value=>/^\d+$/.test(value));
   const total=counts.reduce((sum,value)=>sum+(Number(value)||0),0);
   badge.hidden=$('#pendingRegistrationsCount').textContent==='–';
   badge.textContent=known?String(total):'…';
@@ -1233,7 +1233,7 @@ $('#refreshStands').addEventListener('click',async event=>{
     const loaded=await loadPublishedStands({retryGeocoding:true});
     if(loaded===false){toast(navigator.onLine===false?'Du bist offline. Vorhandene Standdaten bleiben sichtbar; bei Netzrückkehr wird automatisch aktualisiert.':'Standdaten sind gerade nicht erreichbar. Vorhandene Daten bleiben sichtbar; die App versucht es automatisch erneut.');return}
     const tasks=[refreshPendingApplicationCount(),loadEventSettings()];
-    if(!adminDashboard.hidden)tasks.push(loadApplications(),loadWithdrawalRequests(),loadStandEdits());
+    if(!adminDashboard.hidden)tasks.push(loadApplications(),loadWithdrawalRequests(),loadStandEdits(),window.DorfStandPhotos?.loadAdmin());
     const additional=await Promise.allSettled(tasks);
     toast(loaded===null?'Standdaten werden bereits aktualisiert.':additional.some(result=>result.status==='rejected')?'Standdaten aktualisiert. Zusätzliche Informationen konnten noch nicht vollständig geladen werden.':'Standdaten aktualisiert.');
   }catch{toast('Standdaten konnten nicht geladen werden. Bitte erneut versuchen.')}
