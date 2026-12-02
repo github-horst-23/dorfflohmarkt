@@ -199,7 +199,7 @@ function renderStands(){
   const favs=favorites.map(id=>stands.find(s=>s.id===id)).filter(Boolean);
   $('#favoritesGrid').innerHTML=groupedStandCards([...favs].sort(compareStandAddresses),openFavoriteAreas);
   $('#emptyFavorites').classList.toggle('visible',favs.length===0);
-  $('#favoritesGrid').style.display=favs.length?'grid':'none';
+  $('#favoritesGrid').style.display=favs.length?'block':'none';
   renderFavoriteRoute(favs);
   $$('[data-fav]').forEach(b=>b.addEventListener('click',()=>{
     const id=b.dataset.fav;
@@ -1013,8 +1013,8 @@ async function refreshAdmin(){
   if(adminSessionId!==(session?.user.id||null)){adminSessionId=session?.user.id||null;adminSessionVersion++;pendingCountSequence++;$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true;clearDeleteConfirmation();}
   adminLoginForm.hidden=Boolean(session);adminDashboard.hidden=!session;
   renderGeocodingReport();
-  if(session){loadApplications();loadAdminPublishedStands();loadEventSettings();loadWithdrawalRequests();loadRecycleBin();loadAuditLog();loadSurveyResults()}
-  else{setPendingApplicationCount(null);adminApplications.innerHTML='';$('#withdrawalRequests').textContent='';$('#withdrawalCount').textContent='–';updateAdminTodoCount();$('#exportStatus').textContent='';$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true}
+  if(session){loadApplications();loadAdminPublishedStands();loadEventSettings();loadWithdrawalRequests();loadRecycleBin();loadAuditLog();loadSurveyResults();loadStandEdits()}
+  else{setPendingApplicationCount(null);adminApplications.innerHTML='';$('#withdrawalRequests').textContent='';$('#standEditRequests').textContent='';$('#standEditCount').textContent='–';$('#withdrawalCount').textContent='–';updateAdminTodoCount();$('#exportStatus').textContent='';$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true}
 }
 adminLoginForm.addEventListener('submit',async e=>{
   e.preventDefault();if(!supabaseClient){adminStatus(adminLoginMessage,'Supabase ist noch nicht eingerichtet.');return}
@@ -1194,7 +1194,8 @@ $('#deleteSurveyResponses').addEventListener('click',async()=>{
 function updateAdminTodoCount(){
   const badge=$('#drawerAdminCount');
   const counts=['#pendingRegistrationsCount','#withdrawalCount','#geocodingReportCount','#qualityIssueCount'].map(selector=>$(selector).textContent.trim());
-  const known=counts.every(value=>/^\d+$/.test(value));
+  const known=counts.every(value=>/^\d+$/.test(value))&&/^\d+$/.test($('#standEditCount')?.textContent.trim()||'0');
+  counts.push($('#standEditCount')?.textContent.trim()||'0');
   const total=counts.reduce((sum,value)=>sum+(Number(value)||0),0);
   badge.hidden=$('#pendingRegistrationsCount').textContent==='–';
   badge.textContent=known?String(total):'…';
@@ -1223,7 +1224,7 @@ async function refreshPendingApplicationCount(){
     setPendingApplicationCount(error?null:count);
   }catch{if(sequence===pendingCountSequence)setPendingApplicationCount(null)}
 }
-setInterval(()=>{if(document.visibilityState==='visible'){refreshPendingApplicationCount();if(!adminDashboard.hidden)loadWithdrawalRequests()}},SUPABASE_REFRESH_INTERVAL);
+setInterval(()=>{if(document.visibilityState==='visible'){refreshPendingApplicationCount();if(!adminDashboard.hidden){loadWithdrawalRequests();loadStandEdits()}}},SUPABASE_REFRESH_INTERVAL);
 $('#refreshStands').addEventListener('click',async event=>{
   const button=event.currentTarget;
   if(button.disabled)return;
@@ -1232,7 +1233,7 @@ $('#refreshStands').addEventListener('click',async event=>{
     const loaded=await loadPublishedStands({retryGeocoding:true});
     if(loaded===false){toast(navigator.onLine===false?'Du bist offline. Vorhandene Standdaten bleiben sichtbar; bei Netzrückkehr wird automatisch aktualisiert.':'Standdaten sind gerade nicht erreichbar. Vorhandene Daten bleiben sichtbar; die App versucht es automatisch erneut.');return}
     const tasks=[refreshPendingApplicationCount(),loadEventSettings()];
-    if(!adminDashboard.hidden)tasks.push(loadApplications(),loadWithdrawalRequests());
+    if(!adminDashboard.hidden)tasks.push(loadApplications(),loadWithdrawalRequests(),loadStandEdits());
     const additional=await Promise.allSettled(tasks);
     toast(loaded===null?'Standdaten werden bereits aktualisiert.':additional.some(result=>result.status==='rejected')?'Standdaten aktualisiert. Zusätzliche Informationen konnten noch nicht vollständig geladen werden.':'Standdaten aktualisiert.');
   }catch{toast('Standdaten konnten nicht geladen werden. Bitte erneut versuchen.')}
