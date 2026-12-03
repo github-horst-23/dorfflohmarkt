@@ -493,3 +493,20 @@ body>.map-card.map-fullscreen{position:fixed;inset:0;z-index:1000;width:100%;hei
 #photoCropEditor[hidden],#viewStandPhotoImage[hidden]{display:none!important}.photo-pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.photo-pickers input[type=file]{min-width:0;width:100%;font-size:13px}.stand-photo-panel canvas{display:block;width:100%;height:auto;border-radius:12px;max-height:55vh;object-fit:contain;background:#edf2fa}.stand-photo-panel input[type=range]{width:100%;min-height:44px}.stand-photo-panel .consent input{width:auto}.stand-photo-panel label{min-width:0}.stand-photo-panel form{min-width:0}.stand-photo-open{margin-top:12px;min-height:44px}.admin-stand-photo{display:block;width:100%;max-width:640px;max-height:400px;object-fit:contain;background:#edf2fa;border-radius:12px}.stand-photo-dialog{width:min(900px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--line);border-radius:16px;padding:18px;color:var(--ink)}.stand-photo-dialog::backdrop{background:#18345ecc}.stand-photo-dialog>button{float:right;min-height:44px}.stand-photo-dialog img{display:block;width:100%;max-height:75dvh;object-fit:contain}.stand-photo-dialog h2{padding-right:110px}@media(max-width:600px){.photo-pickers{grid-template-columns:1fr}}
 
 .stand-photo-panel[hidden],#cancelStandEdit[hidden]{display:none!important}.stand-edit-panel>.stand-photo-panel{margin-top:20px}.stand-edit-panel>#cancelStandEdit{margin-top:16px}
+
+/* Verwaltung und gemeinsam quittierte Qualitätshinweise */
+.admin-stand-management-content,.admin-data-maintenance-content{padding-top:16px;display:grid;gap:14px;min-width:0}
+.admin-stand-management-content>.admin-manual-entry,.admin-data-maintenance-content>.admin-manual-entry{margin:0;min-width:0}
+.quality-issue-copy{flex:1;min-width:0;overflow-wrap:anywhere}
+.quality-issue-copy p{margin:6px 0;color:#52647f}
+.quality-issue-actions{display:flex;flex-wrap:wrap;gap:8px;flex-shrink:0}
+.quality-reviewed{margin-top:16px}
+.quality-reviewed>summary{cursor:pointer;font-weight:700;padding:10px 0}
+.survey-closed #drawer .drawer-group:has([data-page="nachbefragung"]){display:none}
+@media(max-width:680px){.quality-issue-actions{margin-top:10px}.quality-issue-actions button{flex:1}.admin-stand-management-content,.admin-data-maintenance-content{gap:12px}}
+
+/* Am Veranstaltungstag gut sichtbarer Foto-Einstieg. */
+.stand-photo-panel.photo-day-active{border:2px solid var(--green);background:#edf3ff;box-shadow:inset 5px 0 0 var(--lime)}
+.stand-photo-panel.photo-day-active>summary{color:var(--green-dark);padding-right:30px}
+.photo-day-badge{display:inline-block;margin:5px 8px 5px 10px;padding:4px 9px;border-radius:20px;background:var(--lime);color:var(--ink);font-size:11px;font-weight:700;line-height:1.4;vertical-align:middle}
+@media(max-width:480px){.photo-day-badge{display:table;margin-left:0;margin-top:8px}}

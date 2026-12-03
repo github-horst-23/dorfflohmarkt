@@ -8,6 +8,7 @@ const SUPABASE_REFRESH_INTERVAL=5*60*1000;
 const GEOCODING_PROVIDER='here';
 const GEOCODING_MAX_AGE=29*24*60*60*1000;
 let stands=[];
+let qualityReviews=new Map(),qualityReady=false,qualitySequence=0,qualityRenderSequence=0;
 let appActive=null,appActivitySaving=false;
 let manualStandGeocodingAddress=null;
 const geocodingDiagnostics=new Map(),geocodingRetries=new Set();
@@ -44,7 +45,7 @@ function normalizeCategories(values){
 const geocodingReport=document.createElement('details');
 geocodingReport.className='admin-manual-entry geocoding-report';
 geocodingReport.innerHTML='<summary id="geocodingReportHeading">Geocodierung: Fehlerbericht <span id="geocodingReportCount" class="admin-count-badge" aria-label="Stände ohne Kartenposition">0</span></summary><p>Veröffentlichte Stände ohne genaue Kartenposition. Laufende und noch ausstehende Suchen sind gesondert gekennzeichnet.</p><p id="geocodingReportSummary" role="status"></p><button class="primary-button" type="button" data-geocode-all>Alle erneut versuchen</button><p id="geocodingReportMessage" role="status"></p><div id="geocodingReportList"></div>';
-$('#adminDashboard .admin-manage-entry').after(geocodingReport);
+$('#adminDataMaintenanceContent').prepend(geocodingReport);
 function hasStandPosition(stand){return Number.isFinite(stand.lat)&&Number.isFinite(stand.lng)&&Math.abs(stand.lat)<=90&&Math.abs(stand.lng)<=180&&stand.geocodingSource===GEOCODING_PROVIDER&&stand.geocodingExpiresAt>Date.now()}
 function renderGeocodingReport(){
   const host=$('#geocodingReportList');
@@ -67,7 +68,7 @@ geocodingReport.addEventListener('click',async event=>{
   const button=event.target.closest('button');if(!button||$('#adminDashboard').hidden)return;
   if(button.hasAttribute('data-geocode-edit')){
     const form=$$('.admin-stand-edit').find(form=>form.dataset.standId===button.dataset.geocodeEdit);
-    if(form){form.closest('details').open=true;$('#adminDashboard .admin-manage-entry').open=true;form.scrollIntoView({behavior:'smooth',block:'center'});form.querySelector('[name="address"]').focus({preventScroll:true})}
+    if(form){form.closest('details').open=true;$('#adminDashboard .admin-manage-entry').open=true;$('#adminStandManagement').open=true;form.scrollIntoView({behavior:'smooth',block:'center'});form.querySelector('[name="address"]').focus({preventScroll:true})}
     return;
   }
   const selected=button.hasAttribute('data-geocode-all')?stands.filter(stand=>!hasStandPosition(stand)):stands.filter(stand=>stand.id===button.dataset.geocodeRetry);
@@ -1010,10 +1011,10 @@ async function refreshAdmin(){
   if(!supabaseClient){adminStatus(adminLoginMessage,'Supabase ist noch nicht eingerichtet.');return}
   const {data:{session:storedSession}}=await supabaseClient.auth.getSession();
   const session=await enforceAdminSessionAge(storedSession)?storedSession:null;
-  if(adminSessionId!==(session?.user.id||null)){adminSessionId=session?.user.id||null;adminSessionVersion++;pendingCountSequence++;$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true;clearDeleteConfirmation();}
+  if(adminSessionId!==(session?.user.id||null)){adminSessionId=session?.user.id||null;adminSessionVersion++;pendingCountSequence++;qualityReviews.clear();qualityReady=false;qualitySequence++;$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true;clearDeleteConfirmation();}
   adminLoginForm.hidden=Boolean(session);adminDashboard.hidden=!session;
   renderGeocodingReport();
-  if(session){loadApplications();loadAdminPublishedStands();loadEventSettings();loadWithdrawalRequests();loadRecycleBin();loadAuditLog();loadSurveyResults();loadStandEdits();window.DorfStandPhotos?.loadAdmin()}
+  if(session){loadApplications();loadAdminPublishedStands();loadEventSettings();loadWithdrawalRequests();loadRecycleBin();loadAuditLog();loadSurveyResults();loadQualityReviews();loadStandEdits();window.DorfStandPhotos?.loadAdmin()}
   else{setPendingApplicationCount(null);adminApplications.innerHTML='';$('#withdrawalRequests').textContent='';$('#standEditRequests').textContent='';$('#adminStandPhotos').textContent='';$('#standPhotoCount').textContent='–';$('#standEditCount').textContent='–';$('#withdrawalCount').textContent='–';updateAdminTodoCount();$('#exportStatus').textContent='';$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true}
 }
 adminLoginForm.addEventListener('submit',async e=>{
@@ -1131,26 +1132,59 @@ async function moderateRegistration(id,action){
   await Promise.all([loadApplications(),loadPublishedStands(),loadAuditLog()]);
 }
 
-function renderQualityReport(){
-  const issues=[],addresses=new Map();
+async function loadQualityReviews(){
+  const version=adminSessionVersion,sequence=++qualitySequence;
+  try{
+    const {data,error}=await supabaseClient.rpc('admin_quality_reviews');
+    if(version!==adminSessionVersion||sequence!==qualitySequence||adminDashboard.hidden)return;
+    if(error)throw error;
+    qualityReviews=new Map((data||[]).map(row=>[row.fingerprint,row.status]));qualityReady=true;
+    $('#qualityReviewStatus').textContent='Ignorierte Hinweise werden für alle Admins gespeichert.';
+  }catch{
+    if(version!==adminSessionVersion||sequence!==qualitySequence||adminDashboard.hidden)return;
+    qualityReady=false;$('#qualityReviewStatus').textContent='Quittieren noch nicht verfügbar. Bitte die Supabase-Migration v113 einrichten oder die Verbindung prüfen.';
+  }
+  renderQualityReport();
+}
+async function renderQualityReport(){
+  const sequence=++qualityRenderSequence,issues=[],addresses=new Map();
+  const add=(type,text,subjects,details)=>issues.push({type,text,identity:JSON.stringify([type,subjects.map(s=>[String(s.id),s.address]).sort((a,b)=>a[0].localeCompare(b[0])),details])});
   stands.forEach(stand=>{const key=streetAddress(stand.address,'').toLocaleLowerCase('de');if(key)addresses.set(key,[...(addresses.get(key)||[]),stand])});
-  for(const duplicates of addresses.values())if(duplicates.length>1)issues.push({type:'Mögliche Dublette',text:duplicates.map(stand=>streetAddress(stand.address)).join(', ')});
+  for(const duplicates of addresses.values())if(duplicates.length>1)add('Mögliche Dublette',duplicates.map(s=>streetAddress(s.address)).sort().join(', '),duplicates,null);
   stands.forEach(stand=>{
     const address=streetAddress(stand.address);
-    if(!Number.isFinite(stand.lat)||!Number.isFinite(stand.lng))issues.push({type:'Kartenposition fehlt',text:address});
-    if(stand.food_available==='Ja'&&!String(stand.food_description||'').trim())issues.push({type:'Verpflegung unvollständig',text:address});
-    if(!(stand.categories||[]).length)issues.push({type:'Angebot fehlt',text:address});
-    if((stand.categories||[]).some(value=>/^(Fahrräder|Roller|Dreiräder)$/i.test(String(value).trim())||/^etc\.\s*\(/i.test(String(value).trim())))issues.push({type:'Kategorie prüfen',text:`${address}: zusammengesetzte Warengruppe möglicherweise getrennt`});
-    if(Number.isFinite(stand.lat)&&Math.abs(stand.lat-b39LatitudeAt(stand.lng))<0.00018)issues.push({type:'Gebietsgrenze prüfen',text:`${address}: liegt sehr nah an der B39`});
+    if(!Number.isFinite(stand.lat)||!Number.isFinite(stand.lng))add('Kartenposition fehlt',address,[stand],[stand.lat,stand.lng]);
+    if(stand.food_available==='Ja'&&!String(stand.food_description||'').trim())add('Verpflegung unvollständig',address,[stand],[stand.food_available,stand.food_description]);
+    if(!(stand.categories||[]).length)add('Angebot fehlt',address,[stand],[]);
+    if((stand.categories||[]).some(value=>/^(Fahrräder|Roller|Dreiräder)$/i.test(String(value).trim())||/^etc\.\s*\(/i.test(String(value).trim())))add('Kategorie prüfen',`${address}: zusammengesetzte Warengruppe möglicherweise getrennt`,[stand],[...(stand.categories||[])].sort());
+    if(Number.isFinite(stand.lat)&&Math.abs(stand.lat-b39LatitudeAt(stand.lng))<0.00018)add('Gebietsgrenze prüfen',`${address}: liegt sehr nah an der B39`,[stand],[stand.lat,stand.lng]);
   });
-  $('#qualityIssueCount').textContent=String(issues.length);
-  $('#qualityReport').innerHTML=issues.map(issue=>`<article class="quality-issue"><strong>${escapeHtml(issue.type)}</strong><span>${escapeHtml(issue.text)}</span></article>`).join('')||'<p class="empty-inline">Keine auffälligen Standdaten gefunden.</p>';
+  await Promise.all(issues.map(async issue=>{issue.key=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(issue.identity))),b=>b.toString(16).padStart(2,'0')).join('')}));
+  if(sequence!==qualityRenderSequence)return;
+  const open=issues.filter(issue=>!qualityReviews.has(issue.key)),done=issues.filter(issue=>qualityReviews.has(issue.key));
+  $('#qualityIssueCount').textContent=String(open.length);
+  const row=issue=>`<article class="quality-issue"><div class="quality-issue-copy"><strong>${escapeHtml(issue.type)}</strong><p>${escapeHtml(issue.text)}</p>${qualityReviews.has(issue.key)?`<small>Ignoriert</small>`:''}</div><div class="quality-issue-actions">${(qualityReviews.has(issue.key)?[['open','Wieder öffnen']]:[['ignored','Ignorieren']]).map(([status,label])=>`<button type="button" class="secondary-button" data-quality-key="${issue.key}" data-quality-status="${status}" ${qualityReady?'':'disabled'}>${label}</button>`).join('')}</div></article>`;
+  $('#qualityReport').innerHTML=(open.map(row).join('')||'<p class="empty-inline">Keine offenen Qualitätshinweise.</p>')+(done.length?`<details class="quality-reviewed"><summary>Ignorierte Hinweise (${done.length})</summary>${done.map(row).join('')}</details>`:'');
   updateAdminTodoCount();
 }
+$('#qualityReport').addEventListener('click',async event=>{
+  const button=event.target.closest('[data-quality-key]');
+  if(!button||!qualityReady||adminDashboard.hidden)return;
+  const version=adminSessionVersion,key=button.dataset.qualityKey,status=button.dataset.qualityStatus;
+  $('#qualityReport').querySelectorAll('button').forEach(item=>item.disabled=true);
+  try{
+    const {error}=await supabaseClient.rpc('set_quality_issue_review',{p_fingerprint:key,p_status:status});
+    if(version!==adminSessionVersion||adminDashboard.hidden)return;
+    if(error)throw error;
+    if(status==='open')qualityReviews.delete(key);else qualityReviews.set(key,status);
+    $('#qualityReviewStatus').textContent='Status gespeichert.';
+  }catch{if(version!==adminSessionVersion||adminDashboard.hidden)return;$('#qualityReviewStatus').textContent='Status konnte nicht gespeichert werden. Bitte erneut versuchen.'}
+  if(version===adminSessionVersion&&!adminDashboard.hidden)renderQualityReport();
+});
 async function loadRecycleBin(){
   const host=$('#recycleBinList'),{data,error}=await supabaseClient.rpc('admin_recycle_bin');
-  if(error){host.textContent='Papierkorb noch nicht eingerichtet.';$('#recycleBinCount').textContent='–';return}
-  $('#recycleBinCount').textContent=String((data||[]).length);
+  if(error){host.textContent='Papierkorb noch nicht eingerichtet.';$('#recycleBinCount').textContent='–';updateAdminTodoCount();return}
+  $('#recycleBinCount').textContent=String((data||[]).length);updateAdminTodoCount();
   host.innerHTML=(data||[]).map(item=>`<article class="admin-application"><h3>${escapeHtml(streetAddress(item.address))}</h3><p>Gelöscht: ${new Date(item.deleted_at).toLocaleString('de-DE')} · verfügbar bis ${new Date(item.expires_at).toLocaleDateString('de-DE')}</p><button class="primary-button" type="button" data-restore-stand="${escapeHtml(item.id)}">Wiederherstellen</button></article>`).join('')||'<p class="empty-inline">Der Papierkorb ist leer.</p>';
   host.querySelectorAll('[data-restore-stand]').forEach(button=>button.addEventListener('click',async()=>{button.disabled=true;const {data:restored,error}=await supabaseClient.rpc('admin_restore_published_stand',{p_bin_id:button.dataset.restoreStand});if(error||restored!==true){toast('Stand konnte nicht wiederhergestellt werden.');button.disabled=false;return}await Promise.all([loadPublishedStands(),loadRecycleBin(),loadAuditLog()]);toast('Stand wiederhergestellt.')}));
 }
@@ -1193,6 +1227,8 @@ $('#deleteSurveyResponses').addEventListener('click',async()=>{
 
 function updateAdminTodoCount(){
   const badge=$('#drawerAdminCount');
+  const maintenance=$('#dataMaintenanceCount');if(maintenance){const values=['#geocodingReportCount','#qualityIssueCount','#recycleBinCount'].map(id=>$(id)?.textContent.trim()||'–');maintenance.textContent=values.every(v=>/^\d+$/.test(v))?String(values.reduce((sum,v)=>sum+Number(v),0)):'–';maintenance.setAttribute('aria-label',`Summe der untergeordneten Zähler: ${maintenance.textContent}`)}
+  const group=$('#standManagementCount');if(group){const values=['#pendingRegistrationsCount','#withdrawalCount','#standEditCount','#standPhotoCount'].map(id=>$(id)?.textContent.trim()||'–');group.textContent=values.every(v=>/^\d+$/.test(v))?String(values.reduce((sum,v)=>sum+Number(v),0)):'–'}
   const counts=['#pendingRegistrationsCount','#withdrawalCount','#geocodingReportCount','#qualityIssueCount'].map(selector=>$(selector).textContent.trim());
   counts.push($('#standEditCount')?.textContent.trim()||'0',$('#standPhotoCount')?.textContent.trim()||'0');
   const known=counts.every(value=>/^\d+$/.test(value));
@@ -1224,7 +1260,7 @@ async function refreshPendingApplicationCount(){
     setPendingApplicationCount(error?null:count);
   }catch{if(sequence===pendingCountSequence)setPendingApplicationCount(null)}
 }
-setInterval(()=>{if(document.visibilityState==='visible'){refreshPendingApplicationCount();if(!adminDashboard.hidden){loadWithdrawalRequests();loadStandEdits()}}},SUPABASE_REFRESH_INTERVAL);
+setInterval(()=>{if(document.visibilityState==='visible'){refreshPendingApplicationCount();if(!adminDashboard.hidden){loadWithdrawalRequests();loadStandEdits();loadQualityReviews()}}},SUPABASE_REFRESH_INTERVAL);
 $('#refreshStands').addEventListener('click',async event=>{
   const button=event.currentTarget;
   if(button.disabled)return;
@@ -1234,6 +1270,7 @@ $('#refreshStands').addEventListener('click',async event=>{
     if(loaded===false){toast(navigator.onLine===false?'Du bist offline. Vorhandene Standdaten bleiben sichtbar; bei Netzrückkehr wird automatisch aktualisiert.':'Standdaten sind gerade nicht erreichbar. Vorhandene Daten bleiben sichtbar; die App versucht es automatisch erneut.');return}
     const tasks=[refreshPendingApplicationCount(),loadEventSettings()];
     if(!adminDashboard.hidden)tasks.push(loadApplications(),loadWithdrawalRequests(),loadStandEdits(),window.DorfStandPhotos?.loadAdmin());
+    if(!adminDashboard.hidden)tasks.push(loadQualityReviews());
     const additional=await Promise.allSettled(tasks);
     toast(loaded===null?'Standdaten werden bereits aktualisiert.':additional.some(result=>result.status==='rejected')?'Standdaten aktualisiert. Zusätzliche Informationen konnten noch nicht vollständig geladen werden.':'Standdaten aktualisiert.');
   }catch{toast('Standdaten konnten nicht geladen werden. Bitte erneut versuchen.')}

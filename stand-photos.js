@@ -1,13 +1,13 @@
 import {drawPhotoCrop,encodePhotoCrop} from './photo-crop.mjs';
-const photoPanel=document.createElement('details');photoPanel.className='admin-manual-entry stand-photo-panel';
-photoPanel.innerHTML=`<summary>Foto meines Standes hochladen</summary><p>Am Flohmarkttag kannst du ein Foto deines Standes aufnehmen oder auswählen. Es erscheint erst nach Freigabe durch das Organisationsteam. Auch ein Ersatzfoto muss erneut freigegeben werden.</p><p id="photoDayStatus" role="status">Uploadzeit wird geprüft …</p>
-<form id="standPhotoForm"><div class="photo-pickers"><label>Foto auswählen<input type="file" id="chooseStandPhoto" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></label><label>Foto aufnehmen<input type="file" id="captureStandPhoto" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment"></label></div>
+const photoPanel=document.createElement('details');photoPanel.className='admin-manual-entry stand-photo-panel';photoPanel.hidden=true;
+photoPanel.innerHTML=`<summary>Foto meines Standes hochladen <span class="photo-day-badge">Heute am Flohmarkttag</span></summary><p>Am Flohmarkttag kannst du ein Foto deines Standes aufnehmen oder auswählen. Es erscheint erst nach Freigabe durch das Organisationsteam. Auch ein Ersatzfoto muss erneut freigegeben werden.</p><p id="photoDayStatus" role="status">Uploadzeit wird geprüft …</p>
+<form id="standPhotoForm"><label>Anmeldenummer<input name="registrationId" required autocomplete="off" maxlength="36"></label><label>Persönliche Lösch-/Abmeldephrase<input name="phrase" type="password" required autocomplete="off" maxlength="500"></label><div class="photo-pickers"><label>Foto auswählen<input type="file" id="chooseStandPhoto" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></label><label>Foto aufnehmen<input type="file" id="captureStandPhoto" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment"></label></div>
 <div id="photoCropEditor" hidden><p>Wähle den Bildausschnitt. Bitte zeige nur deinen Stand, ohne erkennbare Personen.</p><canvas id="photoCropPreview" width="1280" height="960" role="img" aria-label="Vorschau des ausgewählten Bildausschnitts"></canvas><label>Vergrößern<input id="photoCropZoom" type="range" min="1" max="3" step="0.05" value="1"></label><label>Ausschnitt links / rechts<input id="photoCropX" type="range" min="0" max="100" value="50"></label><label>Ausschnitt oben / unten<input id="photoCropY" type="range" min="0" max="100" value="50"></label></div>
 <label class="consent"><input name="permission" type="checkbox" required><span>Das Foto zeigt meinen Stand und ich darf es veröffentlichen. <small class="required-note">Pflichtfeld</small></span></label>
-<button id="submitStandPhoto" class="primary-button" type="submit" disabled>Foto zur Freigabe hochladen</button><button id="cancelStandPhoto" class="secondary-button" type="button">Eingaben verwerfen</button><p id="standPhotoStatus" role="status"></p><p>Ein veröffentlichtes Foto pro Stand, höchstens fünf Uploadversuche am Flohmarkttag. Die Bilder werden sieben Tage nach Ende des Flohmarkttags entfernt.</p></form>`;
-$('#cancelStandEdit').before(photoPanel);photoPanel.hidden=true;
+<button id="submitStandPhoto" class="primary-button" type="submit" disabled>Foto zur Freigabe hochladen</button><button id="cancelStandPhoto" class="secondary-button" type="button">Eingaben verwerfen</button><p id="standPhotoStatus" role="status"></p><p>Ein veröffentlichtes Foto pro Stand, höchstens fünf Uploadversuche am Flohmarkttag. Die Bilder werden am Folgetag nach dem Flohmarkt entfernt.</p></form>`;
+$('#page-anmeldung .form-shell').append(photoPanel);
 const photoForm=$('#standPhotoForm'),photoStatus=$('#standPhotoStatus'),photoCanvas=$('#photoCropPreview');
-let photoImage=null,photoOpen=false,photoBusy=false,photoSequence=0,publicPhotoIds=new Set(),adminPhotoSequence=0;
+let photoImage=null,photoOpen=false,photoBusy=false,photoSequence=0,publicPhotoIds=new Set(),adminPhotoSequence=0,photoAvailabilitySequence=0;
 function photoError(code){
  return ({PHRASE_INVALID:'Anmeldenummer und Phrase passen nicht zusammen, der Stand ist noch nicht veröffentlicht oder die Prüfung ist vorübergehend gesperrt. Nach mehreren Fehlversuchen bitte 15 Minuten warten.',PHOTO_DAY_CLOSED:'Fotos können nur am eingestellten Flohmarkttag hochgeladen werden.',APP_INACTIVE:'Die App ist derzeit pausiert.',PHOTO_PENDING:'Für diesen Stand liegt bereits ein Foto zur Freigabe vor. Bitte warte auf die Entscheidung.',RATE_LIMIT:'Die fünf Uploadversuche für diesen Flohmarkttag sind aufgebraucht.',FILE_TOO_LARGE:'Das Foto konnte nicht ausreichend verkleinert werden. Bitte wähle ein kleineres Foto.',INVALID_IMAGE:'Das Bildformat konnte nicht verarbeitet werden. Bitte verwende ein JPEG-, PNG- oder WebP-Foto.',IMAGE_DIMENSIONS:'Der Bildausschnitt ist zu groß. Bitte wähle das Foto erneut.',ADMIN_REQUIRED:'Keine Adminberechtigung oder Sitzung abgelaufen. Bitte erneut anmelden.',STAND_MISSING:'Der Stand wurde inzwischen entfernt. Das Foto kann nicht freigegeben werden.',UPLOAD_EXPIRED:'Der Upload konnte nicht abgeschlossen werden. Bitte erneut versuchen.',NO_PHOTO:'Für diesen Stand ist gerade kein freigegebenes Foto verfügbar.'})[code]||'Die Fotofunktion ist gerade nicht erreichbar oder noch nicht eingerichtet. Bitte später erneut versuchen.';
 }
@@ -17,12 +17,26 @@ async function photoCall(body,admin=false){
  if(error){let code='UNAVAILABLE';try{code=(await error.context?.json())?.error||code}catch{}throw new Error(code)}
  if(data?.error)throw new Error(data.error);return data;
 }
-function updatePhotoSubmit(){const button=$('#submitStandPhoto');button.disabled=photoBusy||!photoOpen||!photoImage||!getStandEditCredentials();button.textContent=photoBusy?'Foto wird verarbeitet und hochgeladen …':'Foto zur Freigabe hochladen'}
-async function loadPhotoAvailability(){
- if(!publicStandClient)return;
- try{const {data,error}=await publicStandClient.rpc('stand_photo_availability');if(error||!data)throw Error();photoOpen=data.open===true;$('#photoDayStatus').textContent=photoOpen?'Heute ist Flohmarkttag. Foto-Uploads sind geöffnet.':`Foto-Uploads sind nur am Flohmarkttag (${data.event_date?new Date(data.event_date+'T12:00:00').toLocaleDateString('de-DE'):'Termin noch offen'}) bei aktiver App möglich.`}
- catch{photoOpen=false;$('#photoDayStatus').textContent='Die Foto-Uploadzeit konnte nicht geladen werden. Die Fotofunktion ist möglicherweise noch nicht eingerichtet.'}
+function updatePhotoSubmit(){const button=$('#submitStandPhoto');button.disabled=photoBusy||!photoOpen||!photoImage;button.textContent=photoBusy?'Foto wird verarbeitet und hochgeladen …':'Foto zur Freigabe hochladen'}
+function applyPhotoAvailability(open){
+ photoOpen=open===true;const wasVisible=!photoPanel.hidden;
+ photoPanel.hidden=!photoOpen;photoPanel.classList.toggle('photo-day-active',photoOpen);
+ if(!photoOpen&&wasVisible){photoPanel.open=false;clearPhotoForm();photoStatus.textContent=''}
  updatePhotoSubmit();
+}
+async function loadPhotoAvailability(){
+ const sequence=++photoAvailabilitySequence;
+ if(!publicStandClient){applyPhotoAvailability(false);return}
+ try{
+  const {data,error}=await publicStandClient.rpc('stand_photo_availability');
+  if(sequence!==photoAvailabilitySequence)return;
+  if(error||!data)throw Error();
+  applyPhotoAvailability(data.open===true);
+  $('#photoDayStatus').textContent=photoOpen?'Heute ist Flohmarkttag. Foto-Uploads sind geöffnet.':'Foto-Uploads sind nur am Flohmarkttag bei aktiver App möglich.';
+ }catch{
+  if(sequence!==photoAvailabilitySequence)return;
+  applyPhotoAvailability(false);$('#photoDayStatus').textContent='Die Foto-Uploadzeit konnte nicht geladen werden. Die Fotofunktion ist möglicherweise noch nicht eingerichtet.';
+ }
 }
 function clearPhotoForm(){photoSequence++;photoImage?.close?.();photoImage=null;photoBusy=false;photoForm.reset();$('#photoCropEditor').hidden=true;photoCanvas.getContext('2d')?.clearRect(0,0,photoCanvas.width,photoCanvas.height);updatePhotoSubmit()}
 function drawCurrentPhoto(){if(photoImage)drawPhotoCrop(photoCanvas,photoImage,$('#photoCropZoom').value,$('#photoCropX').value,$('#photoCropY').value)}
@@ -49,9 +63,7 @@ window.addEventListener('hashchange',()=>{if(location.hash!=='#anmeldung'){clear
 window.addEventListener('pagehide',clearPhotoForm);
 photoForm.addEventListener('submit',async event=>{
  event.preventDefault();if(photoBusy||!photoImage||!photoForm.reportValidity())return;
- const credentials=getStandEditCredentials();
- if(!credentials){photoStatus.textContent='Bitte lade deinen Stand zuerst mit Anmeldenummer und Phrase.';return}
- const {id,phrase}=credentials;
+ const access=new FormData(photoForm),id=String(access.get('registrationId')||'').trim(),phrase=String(access.get('phrase')||'').normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g,'').trim().replace(/\s+/g,' ').toLowerCase();
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)){photoStatus.textContent='Bitte die vollständige Anmeldenummer aus deiner Bestätigung eingeben.';return}
  photoBusy=true;updatePhotoSubmit();const sequence=photoSequence;
  try{
@@ -105,13 +117,11 @@ async function loadAdminPhotos(){
   }));
  }catch(error){if(version===adminSessionVersion&&sequence===adminPhotoSequence&&!adminDashboard.hidden){$('#standPhotoCount').textContent='–';host.textContent=photoError(error.message);updateAdminTodoCount()}}
 }
-function syncPhotoEditorAccess(){
- const authorized=Boolean(getStandEditCredentials());photoPanel.hidden=!authorized;
- if(!authorized){photoPanel.open=false;clearPhotoForm();photoStatus.textContent=''}
- updatePhotoSubmit();
-}
-window.addEventListener('stand-editor-change',syncPhotoEditorAccess);syncPhotoEditorAccess();
 window.DorfStandPhotos={button:id=>publicPhotoIds.has(id)?`<button class="secondary-button stand-photo-open" type="button" data-stand-photo="${escapeHtml(id)}">Standfoto ansehen</button>`:'',loadAdmin:loadAdminPhotos};
 $('#reloadStandPhotos').addEventListener('click',()=>void loadAdminPhotos());
 void loadPhotoAvailability();void loadPublicPhotoIds();if(!adminDashboard.hidden)void loadAdminPhotos();
-setInterval(()=>{if(document.visibilityState==='visible'){void loadPhotoAvailability();void loadPublicPhotoIds();if(!adminDashboard.hidden)void loadAdminPhotos()}},SUPABASE_REFRESH_INTERVAL);
+window.addEventListener('focus',()=>void loadPhotoAvailability());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void loadPhotoAvailability()});
+window.addEventListener('hashchange',()=>{if(location.hash==='#anmeldung')void loadPhotoAvailability()});
+setInterval(()=>{if(document.visibilityState==='visible')void loadPhotoAvailability()},60*1000);
+setInterval(()=>{if(document.visibilityState==='visible'){void loadPublicPhotoIds();if(!adminDashboard.hidden)void loadAdminPhotos()}},SUPABASE_REFRESH_INTERVAL);
