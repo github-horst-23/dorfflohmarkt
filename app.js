@@ -1347,7 +1347,8 @@ function downloadRegistrationPdf(application,receipt){
   const kids=[];
   const pdfText=value=>ascii(value).replace(/[\\()]/g,'\\$&');
   const heading=(value,x,y,size=12,font='F2')=>`BT /${font} ${size} Tf ${x} ${y} Td (${pdfText(value)}) Tj ET`;
-  const phraseWords=String(receipt.keyphrase).trim().split(/[-\s]+/);
+  const receiptPhrase=String(receipt.keyphrase);
+  const phraseFontSize=Math.min(16,Math.floor(470/(Math.max(1,receiptPhrase.length)*0.6)*100)/100);
   const credentialStream=[
     '0.09 0.20 0.37 rg',heading('Deine Anmeldebestaetigung',42,785,22),
     heading('Wichtig fuer eine spaetere Abmeldung',42,750,12,'F1'),
@@ -1355,8 +1356,8 @@ function downloadRegistrationPdf(application,receipt){
     '0.09 0.20 0.37 rg',heading('ANMELDENUMMER',58,692,12),heading(receipt.registration_id,58,656,14),
     '0.92 0.95 0.99 rg 42 436 511 160 re f',
     '0.09 0.20 0.37 rg',heading('PERSOENLICHE ABMELDEPHRASE',58,570,12),
-    ...phraseWords.map((word,i)=>heading(word,58,535-i*26,Math.min(13,Math.floor(470/(Math.max(1,word.length)*0.6))))),
-    heading(phraseWords.length===4?'Die vier Woerter mit Bindestrichen verbinden.':'Die Woerter wie in der Bestaetigung eingeben.',58,426,10,'F1'),
+    heading(receiptPhrase,58,535,phraseFontSize),
+    heading('Genau so eingeben - nichts hinzufuegen oder weglassen.',58,502,10,'F1'),
     heading('Bitte sicher aufbewahren und nicht weitergeben.',42,395,12),
     heading('Unter Anmeldung > Meinen Stand abmelden brauchst du',42,366,11,'F1'),
     heading('die Anmeldenummer und deine vollstaendige Abmeldephrase.',42,348,11,'F1'),
