@@ -1331,7 +1331,7 @@ function downloadRegistrationPdf(application,receipt){
   const kids=[];
   const pdfText=value=>ascii(value).replace(/[\\()]/g,'\\$&');
   const heading=(value,x,y,size=12,font='F2')=>`BT /${font} ${size} Tf ${x} ${y} Td (${pdfText(value)}) Tj ET`;
-  const phraseWords=String(receipt.keyphrase).trim().split(/\s+/);
+  const phraseWords=String(receipt.keyphrase).trim().split(/[-\s]+/);
   const credentialStream=[
     '0.09 0.20 0.37 rg',heading('Deine Anmeldebestaetigung',42,785,22),
     heading('Wichtig fuer eine spaetere Abmeldung',42,750,12,'F1'),
@@ -1340,10 +1340,10 @@ function downloadRegistrationPdf(application,receipt){
     '0.92 0.95 0.99 rg 42 436 511 160 re f',
     '0.09 0.20 0.37 rg',heading('PERSOENLICHE ABMELDEPHRASE',58,570,12),
     ...phraseWords.map((word,i)=>heading(word,58,535-i*26,Math.min(13,Math.floor(470/(Math.max(1,word.length)*0.6))))),
-    heading('Die beiden Woerter gehoeren zusammen.',58,454,10,'F1'),
+    heading(phraseWords.length===4?'Die vier Woerter mit Bindestrichen verbinden.':'Die Woerter wie in der Bestaetigung eingeben.',58,426,10,'F1'),
     heading('Bitte sicher aufbewahren und nicht weitergeben.',42,395,12),
     heading('Unter Anmeldung > Meinen Stand abmelden brauchst du',42,366,11,'F1'),
-    heading('die Anmeldenummer und beide Woerter der Abmeldephrase.',42,348,11,'F1'),
+    heading('die Anmeldenummer und deine vollstaendige Abmeldephrase.',42,348,11,'F1'),
     heading('Deine Anmeldedaten folgen auf der naechsten Seite.',42,310,11,'F1'),
     heading('Die Anmeldung ist noch nicht freigegeben.',42,290,11,'F1'),
     heading('Kontakt: flohmarkt@dudenhofen.org',42,255,11,'F1')
@@ -1357,7 +1357,7 @@ function downloadRegistrationPdf(application,receipt){
   downloadPrivateFile(pdf,'application/pdf','Dorfflohmarkt-Anmeldebestaetigung.pdf');
 }
 const withdrawalPanel=document.createElement('details');withdrawalPanel.className='admin-manual-entry';
-withdrawalPanel.innerHTML='<summary>Meinen Stand abmelden</summary><p>Dein Stand bleibt sichtbar, bis das Organisationsteam die Abmeldung bestätigt hat. Für ältere Anmeldungen ohne Abmeldephrase oder zur Löschung personenbezogener Daten schreibe an <a href="mailto:flohmarkt@dudenhofen.org">flohmarkt@dudenhofen.org</a>.</p><form id="withdrawalForm"><label>Anmeldenummer<input name="registrationId" required autocomplete="off"></label><label>Persönliche Abmeldephrase (zwei Wörter)<input name="phrase" required autocomplete="off" spellcheck="false"></label><label>Kommentar (optional)<textarea name="comment" maxlength="1000" rows="3" placeholder="Möchtest du dem Organisationsteam etwas mitteilen?"></textarea></label><button class="primary-button" type="submit">Abmeldung abschicken</button><p role="status"></p></form>';
+withdrawalPanel.innerHTML='<summary>Meinen Stand abmelden</summary><p>Dein Stand bleibt sichtbar, bis das Organisationsteam die Abmeldung bestätigt hat. Für ältere Anmeldungen ohne Abmeldephrase oder zur Löschung personenbezogener Daten schreibe an <a href="mailto:flohmarkt@dudenhofen.org">flohmarkt@dudenhofen.org</a>.</p><form id="withdrawalForm"><label>Anmeldenummer (8 Ziffern)<input name="registrationId" placeholder="z. B. 01234567" required autocomplete="off"></label><label>Persönliche Abmeldephrase (vier Wörter mit Bindestrichen)<input name="phrase" required autocomplete="off" spellcheck="false"></label><label>Kommentar (optional)<textarea name="comment" maxlength="1000" rows="3" placeholder="Möchtest du dem Organisationsteam etwas mitteilen?"></textarea></label><button class="primary-button" type="submit">Abmeldung abschicken</button><p role="status"></p></form>';
 $('#page-anmeldung .form-shell').append(withdrawalPanel);
 $('#withdrawalForm').addEventListener('submit',async event=>{
   event.preventDefault();
@@ -1368,15 +1368,15 @@ $('#withdrawalForm').addEventListener('submit',async event=>{
   const registrationId=String(data.get('registrationId')).trim().replace(/[\s\u200B-\u200D\uFEFF]/g,'');
   const phrase=String(data.get('phrase')).normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g,'').trim().replace(/\s+/g,' ').toLowerCase();
   const comment=String(data.get('comment')||'').trim();
-  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(registrationId)){
+  if(!/^(?:[0-9]{8}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.test(registrationId)){
     message.textContent='Bitte die vollständige Anmeldenummer aus deiner Bestätigung eingeben.';return;
   }
   button.disabled=true;message.textContent='Abmeldung wird übermittelt …';
   try{
-    let {data:accepted,error}=await supabaseClient.rpc('request_withdrawal',{p_id:registrationId,p_phrase:phrase,p_comment:comment});
+    let {data:accepted,error}=await supabaseClient.rpc(/^[0-9]{8}$/.test(registrationId)?'request_withdrawal_number':'request_withdrawal',{p_id:registrationId,p_phrase:phrase,p_comment:comment});
     const missingFunction=issue=>issue?.code==='PGRST202'||issue?.code==='42883';
     // Older installations support requests without a comment. Never discard a comment.
-    if(missingFunction(error)&&!comment){
+    if(missingFunction(error)&&!comment&&!/^[0-9]{8}$/.test(registrationId)){
       ({data:accepted,error}=await supabaseClient.rpc('request_withdrawal',{p_id:registrationId,p_phrase:phrase}));
     }
     if(error){

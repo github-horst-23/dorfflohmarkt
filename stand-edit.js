@@ -2,7 +2,7 @@
 const standEditPanel=document.createElement('details');
 standEditPanel.className='admin-manual-entry stand-edit-panel';
 standEditPanel.innerHTML=`<summary>Meinen Stand bearbeiten</summary><p>Mit deiner Anmeldenummer und persönlichen Lösch-/Abmeldephrase kannst du Änderungen beantragen. Jede Anpassung muss vom Organisationsteam freigegeben werden. Bis dahin bleibt dein bisheriger Stand veröffentlicht.</p>
-<form id="standEditAccess"><label>Anmeldenummer<input name="registrationId" required autocomplete="off" maxlength="36"></label><label>Persönliche Lösch-/Abmeldephrase<input name="phrase" type="password" required autocomplete="off" maxlength="500"></label><button class="primary-button" type="submit">Stand zum Bearbeiten laden</button></form><p id="standEditStatus" role="status"></p>
+<form id="standEditAccess"><label>Anmeldenummer (8 Ziffern)<input name="registrationId" placeholder="z. B. 01234567" required autocomplete="off" maxlength="36"></label><label>Persönliche Lösch-/Abmeldephrase<input placeholder="z. B. ahorn-wolke-garten-fuchs" name="phrase" type="password" required autocomplete="off" maxlength="500"></label><button class="primary-button" type="submit">Stand zum Bearbeiten laden</button></form><p id="standEditStatus" role="status"></p>
 <form id="standEditForm" hidden><label>Straße und Hausnummer <small class="required-note">Pflichtfeld</small><input name="address" required maxlength="90"></label><div id="standEditCategories"></div><fieldset><legend>Verpflegung anbieten?</legend><label><input type="radio" name="foodAvailable" value="Ja" required> Ja</label><label><input type="radio" name="foodAvailable" value="Nein" required> Nein</label></fieldset><label>Welche Verpflegung?<input name="foodDescription" maxlength="500"></label><label>Beschreibung (optional)<textarea name="description" maxlength="1000" rows="3"></textarea></label><button class="primary-button" type="submit">Änderungen zur Freigabe einreichen</button><button class="secondary-button" id="cancelStandEdit" type="button">Bearbeitung beenden</button></form>`;
 $('#page-anmeldung .form-shell').append(standEditPanel);
 const standEditForm=$('#standEditForm'),standEditAccess=$('#standEditAccess'),standEditStatus=$('#standEditStatus');
@@ -48,10 +48,10 @@ standEditAccess.addEventListener('submit',async event=>{
  event.preventDefault();if(!standEditAccess.reportValidity())return;
  if(!supabaseClient){standEditStatus.textContent='Die Bearbeitung ist gerade nicht erreichbar.';return}
  const data=new FormData(standEditAccess),id=String(data.get('registrationId')||'').trim(),phrase=String(data.get('phrase')||'').normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g,'').trim().replace(/\s+/g,' ').toLowerCase();
- if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)){standEditStatus.textContent='Bitte die vollständige Anmeldenummer aus deiner Bestätigung eingeben.';return}
+ if(!/^(?:[0-9]{8}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.test(id)){standEditStatus.textContent='Bitte die vollständige Anmeldenummer aus deiner Bestätigung eingeben.';return}
  const sequence=++standEditSequence,button=standEditAccess.querySelector('button');button.disabled=true;standEditStatus.textContent='Anmeldedaten werden geprüft …';
  try{
-  const {data:result,error}=await supabaseClient.rpc('load_stand_for_edit',{p_id:id,p_phrase:phrase});
+  const {data:result,error}=await supabaseClient.rpc(/^[0-9]{8}$/.test(id)?'load_stand_for_edit_number':'load_stand_for_edit',{p_id:id,p_phrase:phrase});
   if(sequence!==standEditSequence)return;
   if(error){standEditStatus.textContent=standEditError(error);return}
   if(!result?.stand){standEditStatus.textContent=standEditAuthFailure();return}
@@ -68,7 +68,7 @@ standEditForm.addEventListener('submit',async event=>{
  const proposed={address:localStandAddress(data.get('address')),categories,food_available:data.get('foodAvailable'),food_description:data.get('foodAvailable')==='Ja'?String(data.get('foodDescription')||'').trim():'',description:String(data.get('description')||'').trim()};
  const sequence=standEditSequence,credentials=standEditCredentials,button=standEditForm.querySelector('button[type="submit"]');button.disabled=true;standEditStatus.textContent='Änderungen werden eingereicht …';
  try{
-  const {data:accepted,error}=await supabaseClient.rpc('request_stand_edit',{p_id:credentials.id,p_phrase:credentials.phrase,p_data:proposed,p_base:standEditBase});
+  const {data:accepted,error}=await supabaseClient.rpc(/^[0-9]{8}$/.test(standEditCredentials.id)?'request_stand_edit_number':'request_stand_edit',{p_id:credentials.id,p_phrase:credentials.phrase,p_data:proposed,p_base:standEditBase});
   if(sequence!==standEditSequence)return;
   if(error){standEditStatus.textContent=standEditError(error);return}
   if(accepted!==true){clearStandEditor();standEditStatus.textContent=standEditAuthFailure();return}
