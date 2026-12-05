@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dorfflohmarkt-v120';
+const CACHE_NAME = 'dorfflohmarkt-v121';
 const APP_FILES = [
   './',
   './index.html',

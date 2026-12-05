@@ -330,6 +330,20 @@ $$('#filters [data-feature]').forEach(button=>button.addEventListener('click',()
 }));
 function applyMapFilter(){renderStands()}
 $('#searchInput').addEventListener('input',e=>{search=e.target.value.trim().toLowerCase();$('#clearSearch').classList.toggle('visible',Boolean(search));applyMapFilter()});$('#clearSearch').addEventListener('click',()=>{$('#searchInput').value='';search='';$('#clearSearch').classList.remove('visible');applyMapFilter()});
+function validRegistrationEmail(value){
+ const email=String(value||'').trim(),parts=email.split('@');
+ if(email.length>254||parts.length!==2||parts[0].length<1||parts[0].length>64)return false;
+ if(!/^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*$/.test(parts[0]))return false;
+ const labels=parts[1].split('.');
+ return labels.length>=2&&labels.every(label=>/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(label))&&/^(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/i.test(labels.at(-1));
+}
+function bindRegistrationEmail(form){
+ const input=form.querySelector('[name="email"]');if(!input)return;
+ input.maxLength=254;input.autocomplete='email';
+ const validate=()=>{input.value=input.value.trim();input.setCustomValidity(!input.value&&!input.required||validRegistrationEmail(input.value)?'':'Bitte eine vollständige E-Mail-Adresse eingeben, z. B. anna@beispiel.de.');return input.validity.valid};
+ input.addEventListener('input',validate);form.addEventListener('submit',validate,true);
+}
+bindRegistrationEmail($('#registrationForm'));bindRegistrationEmail(adminManualForm);
 $('#registrationForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const form=e.currentTarget;
@@ -354,7 +368,8 @@ $('#registrationForm').addEventListener('submit',async e=>{
   finally{form.dataset.submitting='false';submitButton.disabled=false}
   if(error){
     const code=String(error.message||'');
-    if(code.includes('app_inactive')){await loadEventSettings();toast('Die App ist derzeit pausiert. Bitte das Organisationsteam kontaktieren.')}
+    if(code.includes('invalid_email'))toast('Bitte eine vollständige E-Mail-Adresse eingeben, z. B. anna@beispiel.de.');
+    else if(code.includes('app_inactive')){await loadEventSettings();toast('Die App ist derzeit pausiert. Bitte das Organisationsteam kontaktieren.')}
     else if(code.includes('late_token_invalid_or_used')){lateRegistrationToken='';renderRegistrationAvailability();$('#lateTokenMessage').textContent='Der Anmeldecode ist ungültig oder wurde bereits verwendet. Bitte einen neuen Anmeldecode beim Ortsverein anfragen.';toast('Der Anmeldecode ist ungültig oder bereits verwendet.')}
     else if(code.includes('registrations_closed')){await loadEventSettings();toast('Zurzeit werden Anmeldungen nur mit Anmeldecode angenommen.')}
     else toast('Die Anmeldung konnte nicht gesendet werden. Bitte versuche es später erneut.');
@@ -943,6 +958,7 @@ $('#countdownVisibilityToggle').addEventListener('click',async()=>{
 });
 adminManualForm.addEventListener('submit',async event=>{
   event.preventDefault();
+  if(!adminManualForm.reportValidity())return;
   if(!supabaseClient){adminStatus(adminMessage,'Das Speichern ist nicht verfügbar.');return}
   const submitButton=adminManualForm.querySelector('.submit-button');
   if(submitButton.disabled)return;
