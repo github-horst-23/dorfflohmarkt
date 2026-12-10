@@ -1,13 +1,10 @@
-const CACHE_NAME = 'dorfflohmarkt-v123';
-importScripts('./badge-storage.js?release='+CACHE_NAME);
+const CACHE_NAME = 'dorfflohmarkt-v124';
 const APP_FILES = [
   './',
   './index.html',
   './style.css?update-notice=1',
   './app.js?update-notice=1',
   './app-updates.js',
-  './admin-badge.js',
-  './badge-storage.js',
   './routing-client.js',
   './stand-edit.js',
   './stand-photos.js',
@@ -49,11 +46,19 @@ self.addEventListener('message', event => {
   if (event.data?.type === 'ACTIVATE_APP_UPDATE') event.waitUntil(self.skipWaiting());
 });
 
+// One-time removal of any device state left by the withdrawn icon-badge experiment.
+async function removeWithdrawnDeviceState(){
+  try{await self.navigator?.clearAppBadge?.()}catch{}
+  try{const subscription=await self.registration?.pushManager?.getSubscription();await subscription?.unsubscribe()}catch{}
+  try{for(const notification of await self.registration?.getNotifications?.({tag:'dorf-admin-tasks'})||[])notification.close()}catch{}
+  if(typeof indexedDB!=='undefined')await new Promise(resolve=>{const request=indexedDB.deleteDatabase('dorfflohmarkt-admin-badge');request.onsuccess=request.onerror=request.onblocked=()=>resolve()});
+}
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
       keys.filter((key) => key.startsWith('dorfflohmarkt-') && key !== CACHE_NAME).map((key) => caches.delete(key))
-    )).then(()=>self.clients.claim())
+    )).then(removeWithdrawnDeviceState).then(()=>self.clients.claim())
   );
 });
 
@@ -77,23 +82,3 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(caches.open(CACHE_NAME).then(cache=>cache.match(request)).then(cached=>cached||fetch(request)));
 });
 
-self.addEventListener('push',event=>event.waitUntil((async()=>{
- let payload;try{payload=event.data?.json()}catch{return}
- if(payload?.type!=='admin-count'||!Number.isSafeInteger(payload.count)||payload.count<0)return;
- const device=await DorfBadgeStorage.read().catch(()=>null);
- if(!device||device.id!==payload.deviceId)return;
- const active=payload.active===true&&Date.parse(device.expiresAt)>Date.now()&&Date.parse(payload.expiresAt)>Date.now();
- if(!active){await DorfBadgeStorage.write(null);try{await self.navigator.clearAppBadge?.()}catch{}for(const n of await self.registration.getNotifications?.({tag:'dorf-admin-tasks'})||[])n.close();return}
- try{if(payload.count>0)await self.navigator.setAppBadge?.(payload.count);else await self.navigator.clearAppBadge?.()}catch{}
- await self.registration.showNotification('Dorfflohmarkt · Admin',{
-  body:payload.count?`${payload.count} offene Aufgaben im Adminbereich`:'Keine offenen Aufgaben im Adminbereich',
-  tag:'dorf-admin-tasks',renotify:false,silent:true,icon:'./icon-192.png',badge:'./icon-192.png',data:{admin:true}
- });
- if(payload.count===0)for(const n of await self.registration.getNotifications?.({tag:'dorf-admin-tasks'})||[])n.close();
-})()));
-self.addEventListener('notificationclick',event=>{
- event.notification.close();event.waitUntil((async()=>{
-  const device=await DorfBadgeStorage.read().catch(()=>null),page=device&&Date.parse(device.expiresAt)>Date.now()?'#admin':'#karte';
-  await self.clients.openWindow(new URL('./index.html'+page,self.location.href).href);
- })());
-});

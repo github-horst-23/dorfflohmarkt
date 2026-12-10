@@ -8,7 +8,7 @@ const SUPABASE_REFRESH_INTERVAL=5*60*1000;
 const GEOCODING_PROVIDER='here';
 const GEOCODING_MAX_AGE=29*24*60*60*1000;
 let stands=[];
-let adminSessionId=null,adminSessionVersion=0,adminBadgeAuthorized=false;
+let adminSessionId=null,adminSessionVersion=0;
 let qualityReviews=new Map(),qualityReady=false,qualitySequence=0,qualityRenderSequence=0;
 let appActive=null,appActivitySaving=false;
 let manualStandGeocodingAddress=null;
@@ -958,19 +958,14 @@ async function enforceAdminSessionAge(session){
 window.addEventListener('focus',()=>{if(supabaseClient)void refreshAdmin()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&supabaseClient)void refreshAdmin()});
 async function refreshAdmin(){
-  if(!supabaseClient){window.DorfAdminBadge?.clear();adminStatus(adminLoginMessage,'Supabase ist noch nicht eingerichtet.');return}
+  if(!supabaseClient){adminStatus(adminLoginMessage,'Supabase ist noch nicht eingerichtet.');return}
   const {data:{session:storedSession}}=await supabaseClient.auth.getSession();
   const session=await enforceAdminSessionAge(storedSession)?storedSession:null;
-  if(adminSessionId!==(session?.user.id||null)){adminSessionId=session?.user.id||null;adminSessionVersion++;adminBadgeAuthorized=false;pendingCountSequence++;window.DorfAdminBadge?.clear();qualityReviews.clear();qualityReady=false;qualitySequence++;$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true;clearDeleteConfirmation();}
+  if(adminSessionId!==(session?.user.id||null)){adminSessionId=session?.user.id||null;adminSessionVersion++;pendingCountSequence++;qualityReviews.clear();qualityReady=false;qualitySequence++;$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true;clearDeleteConfirmation();}
   adminLoginForm.hidden=Boolean(session);adminDashboard.hidden=!session;
   renderGeocodingReport();
-  if(session){
-    const roleVersion=adminSessionVersion,controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
-    try{const {data,error}=await supabaseClient.rpc('is_app_admin').abortSignal(controller.signal);if(roleVersion!==adminSessionVersion)return;adminBadgeAuthorized=!error&&data===true}catch{if(roleVersion!==adminSessionVersion)return;adminBadgeAuthorized=false}finally{clearTimeout(timeout)}
-    if(!adminBadgeAuthorized)window.DorfAdminBadge?.clear();
-    updateAdminTodoCount();
-    loadApplications();loadAdminPublishedStands();loadEventSettings();loadWithdrawalRequests();loadRecycleBin();loadAuditLog();loadSurveyResults();loadQualityReviews();loadStandEdits();window.DorfStandPhotos?.loadAdmin();window.DorfAdminBadge?.refresh()}
-  else{adminBadgeAuthorized=false;window.DorfAdminBadge?.clear();setPendingApplicationCount(null);adminApplications.innerHTML='';$('#withdrawalRequests').textContent='';$('#standEditRequests').textContent='';$('#adminStandPhotos').textContent='';$('#standPhotoCount').textContent='–';$('#standEditCount').textContent='–';$('#withdrawalCount').textContent='–';updateAdminTodoCount();$('#exportStatus').textContent='';$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true}
+  if(session){loadApplications();loadAdminPublishedStands();loadEventSettings();loadWithdrawalRequests();loadRecycleBin();loadAuditLog();loadSurveyResults();loadQualityReviews();loadStandEdits();window.DorfStandPhotos?.loadAdmin()}
+  else{setPendingApplicationCount(null);adminApplications.innerHTML='';$('#withdrawalRequests').textContent='';$('#standEditRequests').textContent='';$('#adminStandPhotos').textContent='';$('#standPhotoCount').textContent='–';$('#standEditCount').textContent='–';$('#withdrawalCount').textContent='–';updateAdminTodoCount();$('#exportStatus').textContent='';$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true}
 }
 adminLoginForm.addEventListener('submit',async e=>{
   e.preventDefault();if(!supabaseClient){adminStatus(adminLoginMessage,'Supabase ist noch nicht eingerichtet.');return}
@@ -980,7 +975,7 @@ adminLoginForm.addEventListener('submit',async e=>{
   if(error){adminStatus(adminLoginMessage,'Anmeldung fehlgeschlagen. Zugangsdaten oder Adminfreigabe prüfen.');return}
   await refreshAdmin();
 });
-$('#adminLogout').addEventListener('click',async()=>{adminBadgeAuthorized=false;try{await window.DorfAdminBadge?.disable()}catch{}await supabaseClient?.auth.signOut();await refreshAdmin()});
+$('#adminLogout').addEventListener('click',async()=>{await supabaseClient?.auth.signOut();await refreshAdmin()});
 supabaseClient?.auth.onAuthStateChange(()=>setTimeout(refreshAdmin,0));
 let bulkApprovalBusy=false,pendingApplications=[];
 function updateBulkApprovalButton(){
@@ -1191,7 +1186,6 @@ function updateAdminTodoCount(){
   badge.hidden=$('#pendingRegistrationsCount').textContent==='–';
   badge.textContent=known?String(total):'…';
   badge.setAttribute('aria-label',known?`${total} offene Aufgaben`:'Offene Aufgaben werden geladen');
-  globalThis.window?.DorfAdminBadge?.sync({authenticated:Boolean(adminSessionId)&&adminBadgeAuthorized,count:known&&!badge.hidden?total:null});
 }
 function setPendingApplicationCount(count){
   $('#pendingRegistrationsCount').textContent=count===null?'–':String(count);
@@ -1459,7 +1453,3 @@ $('#deleteAllConfirmation').addEventListener('submit',async event=>{
 });
 
 
-window.DorfAdminBadge?.configure({client:supabaseClient,onCount:count=>{
- if(!adminSessionId||!adminBadgeAuthorized||!Number.isSafeInteger(count)||count<0)return;
- const badge=$('#drawerAdminCount');badge.hidden=false;badge.textContent=String(count);badge.setAttribute('aria-label',`${count} offene Aufgaben`);
-}});

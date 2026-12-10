@@ -12,7 +12,7 @@ Dieses Paket enthält die direkt auslieferbare Web-App mit Manifest, Service Wor
 
 Das ZIP selbst wird nicht als einzelne Datei veröffentlicht. Die versteckte Datei `.nojekyll` gehört ebenfalls in das Repository.
 
-Dieses Paket verwendet den Service-Worker-Cache **dorfflohmarkt-v123**. Ein vollständig geladener neuer Stand erscheint in der App als Updatehinweis. **Jetzt aktualisieren** aktiviert ihn; **Später** lässt die bisherige Version geöffnet und hält den Menüpunkt **App aktualisieren** bereit.
+Dieses Paket verwendet den Service-Worker-Cache **dorfflohmarkt-v124**. Ein vollständig geladener neuer Stand erscheint in der App als Updatehinweis. **Jetzt aktualisieren** aktiviert ihn; **Später** lässt die bisherige Version geöffnet und hält den Menüpunkt **App aktualisieren** bereit.
 
 ## Datenbank und Backend
 
@@ -46,4 +46,4 @@ Für Standänderungen zuerst `supabase-setup.sql` im privaten Supabase-Projekt a
 Für Standfotos ist zusätzlich die private Einrichtung aus `STANDFOTOS.md` nötig: SQL v111, beide Edge Functions und der Cleanup-Cronjob. Ohne diese Einrichtung sind Upload und Freigabe nicht verfügbar.
 
 
-Ab v123 gehört `release.json` zwingend zum Upload. Sie wird beim Paketieren aus den tatsächlichen Dateien erzeugt. Alle Dateien eines Pakets zusammen veröffentlichen; bei unvollständigem Upload wartet der Service Worker auf eine konsistente Fassung. Falls eine sehr alte App bereits vor der Updateprüfung hängen bleibt, nach der Veröffentlichung die PWA und sämtliche Tabs dieser Website einmal vollständig schließen und neu öffnen. Die neue unabhängige Updateprüfung schützt die folgenden Aktualisierungen; ein Löschen aller Browserdaten soll nicht mehr der reguläre Updateweg sein.
+Ab v124 gehört `release.json` zwingend zum Upload. Sie wird beim Paketieren aus den tatsächlichen Dateien erzeugt. Alle Dateien eines Pakets zusammen veröffentlichen; bei unvollständigem Upload wartet der Service Worker auf eine konsistente Fassung. Falls eine sehr alte App bereits vor der Updateprüfung hängen bleibt, nach der Veröffentlichung die PWA und sämtliche Tabs dieser Website einmal vollständig schließen und neu öffnen. Die neue unabhängige Updateprüfung schützt die folgenden Aktualisierungen; ein Löschen aller Browserdaten soll nicht mehr der reguläre Updateweg sein.
