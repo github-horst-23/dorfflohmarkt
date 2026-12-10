@@ -8,6 +8,7 @@ const SUPABASE_REFRESH_INTERVAL=5*60*1000;
 const GEOCODING_PROVIDER='here';
 const GEOCODING_MAX_AGE=29*24*60*60*1000;
 let stands=[];
+let adminSessionId=null,adminSessionVersion=0,adminBadgeAuthorized=false;
 let qualityReviews=new Map(),qualityReady=false,qualitySequence=0,qualityRenderSequence=0;
 let appActive=null,appActivitySaving=false;
 let manualStandGeocodingAddress=null;
@@ -17,7 +18,8 @@ const supabaseConfig=window.DORFFLOHMARKT_SUPABASE||{};
 const supabaseClient=window.supabase?.createClient&&supabaseConfig.url&&supabaseConfig.anonKey?window.supabase.createClient(supabaseConfig.url,supabaseConfig.anonKey):null;
 // Public stand reads must not depend on an expired admin session or its auth lock.
 const publicStandClient=supabaseClient?window.supabase.createClient(supabaseConfig.url,supabaseConfig.anonKey,{
-  auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'dorfflohmarkt-public-stands'}
+  auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'dorfflohmarkt-public-stands'},
+  global:{fetch:(input,init)=>fetch(input,{...init,cache:'no-store'})}
 }):null;
 const getFavs=()=>{try{const saved=JSON.parse(localStorage.getItem('dorfflohmarkt-favs')||'[]');return Array.isArray(saved)?[...new Set(saved.filter(id=>typeof id==='string').map(id=>legacyStandIds[id]||id))]:[]}catch{return []}};
 let favorites=getFavs(),activeFilter='Alle',search='';
@@ -553,76 +555,6 @@ renderCounts();renderStands();
 if(townMap)locateStandAddresses(stands);
 setInterval(()=>{if(townMap)locateStandAddresses(stands)},3600000);
 
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  const banner=$('#appUpdateNotice'),applyButton=$('#applyAppUpdate'),updateNav=$('#openAppUpdate');
-  let registration=null,hadController=Boolean(navigator.serviceWorker.controller);
-  let applyRequested=false,reloading=false,controllerChanged=false,dismissedWorker=null,dismissedActive=false,lastCheckAt=0,checking=false;
-  const reloadApp=()=>{if(!reloading){reloading=true;location.reload()}};
-  function showAvailableUpdate(){
-    const waiting=registration?.waiting;
-    updateNav.hidden=!(waiting||controllerChanged);
-    updateNav.disabled=applyRequested;
-    if(applyRequested)return;
-    if((waiting&&waiting!==dismissedWorker)||(controllerChanged&&!dismissedActive)){
-      banner.hidden=false;applyButton.disabled=false;applyButton.textContent='Jetzt aktualisieren';
-    }
-  }
-  updateNav.addEventListener('click',()=>{
-    dismissedWorker=null;dismissedActive=false;
-    closeDrawer();showAvailableUpdate();
-    if(!banner.hidden)applyButton.focus({preventScroll:true});
-  });
-  $('#deferAppUpdate').addEventListener('click',()=>{
-    dismissedWorker=registration?.waiting;dismissedActive=controllerChanged;banner.hidden=true;
-  });
-  applyButton.addEventListener('click',()=>{
-    if(applyRequested)return;
-    if(controllerChanged){reloadApp();return}
-    const waiting=registration?.waiting;
-    if(!waiting){banner.hidden=true;return}
-    applyRequested=true;applyButton.disabled=true;applyButton.textContent='Wird aktualisiert …';
-    waiting.postMessage({type:'ACTIVATE_APP_UPDATE'});
-    setTimeout(()=>{
-      if(!reloading){applyRequested=false;showAvailableUpdate();applyButton.textContent='Erneut aktualisieren'}
-    },15000);
-  });
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{
-    const wasControlled=hadController;hadController=true;
-    if(!wasControlled)return; // First installation is not an available update.
-    if(applyRequested)reloadApp();
-    else{controllerChanged=true;showAvailableUpdate()} // Another tab accepted the update.
-  });
-  async function checkForAppUpdate({remind=false}={}){
-    if(remind){dismissedWorker=null;dismissedActive=false}
-    showAvailableUpdate();
-    if(!registration||checking||navigator.onLine===false||document.visibilityState==='hidden'||Date.now()-lastCheckAt<60000)return;
-    checking=true;lastCheckAt=Date.now();
-    try{await registration.update();showAvailableUpdate()}
-    catch{console.warn('App-Updateprüfung derzeit nicht verfügbar.')}
-    finally{checking=false}
-  }
-  function watchInstallingWorker(worker){
-    if(!worker)return;
-    worker.addEventListener('statechange',()=>{
-      if(worker.state==='installed')setTimeout(showAvailableUpdate,0);
-    });
-  }
-  async function registerAppWorker(){
-    try{
-      registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
-      registration.addEventListener('updatefound',()=>watchInstallingWorker(registration.installing));
-      watchInstallingWorker(registration.installing);showAvailableUpdate();
-      await checkForAppUpdate();
-    }catch{console.warn('App-Updateprüfung derzeit nicht verfügbar.')}
-  }
-  if(document.readyState==='complete')registerAppWorker();
-  else window.addEventListener('load',registerAppWorker,{once:true});
-  window.addEventListener('online',()=>{lastCheckAt=0;checkForAppUpdate({remind:true})});
-  window.addEventListener('pageshow',()=>checkForAppUpdate({remind:true}));
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkForAppUpdate({remind:true})});
-  setInterval(checkForAppUpdate,60000);
-}
-
 let installPrompt=null;
 const installButton=$('#installButton'),installDialog=$('#installDialog'),installNow=$('#installNow');
 const installedDisplay=window.matchMedia('(display-mode: standalone)');
@@ -707,7 +639,8 @@ async function loadPublishedStands({retryGeocoding=false,geocodeAddress=null}={}
   const sequence=++standRefreshSequence;
   const rows=await fetchPublishedStandRows();
   if(sequence!==standRefreshSequence)return null;
-  if(rows===null){scheduleStandRetry();console.warn('Standdaten derzeit nicht erreichbar; vorhandene Daten bleiben erhalten.');return false}
+  if(rows===null){const notice=$('#dataFreshnessNotice');if(notice)notice.hidden=false;scheduleStandRetry();console.warn('Standdaten derzeit nicht erreichbar; vorhandene Daten bleiben erhalten.');return false}
+  const dataNotice=$('#dataFreshnessNotice');if(dataNotice)dataNotice.hidden=true;
   clearTimeout(standRetryTimer);standRetryTimer=null;
   lastStandRefreshAt=Date.now();
   const previous=new Map(stands.map(stand=>[stand.id,stand]));
@@ -744,9 +677,9 @@ if(supabaseClient){
     if(standRowsRequest){
       if(!standReloadQueued){standReloadQueued=true;standRowsRequest.then(()=>{standReloadQueued=false;loadPublishedStands()})}
     }else loadPublishedStands();
-  }).subscribe(status=>{if(status==='SUBSCRIBED')loadPublishedStands()});
-  const refreshIfStale=()=>{if(Date.now()-lastStandRefreshAt>SUPABASE_REFRESH_INTERVAL)loadPublishedStands()};
-  setInterval(()=>{if(document.visibilityState==='visible'&&navigator.onLine!==false)loadPublishedStands()},SUPABASE_REFRESH_INTERVAL);
+  }).subscribe(status=>{if(status==='SUBSCRIBED')loadPublishedStands();else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status))scheduleStandRetry()});
+  const refreshIfStale=()=>{if(Date.now()-lastStandRefreshAt>15000)loadPublishedStands()};
+  setInterval(()=>{if(document.visibilityState==='visible'&&navigator.onLine!==false)loadPublishedStands()},60000);
   window.addEventListener('pageshow',refreshIfStale);
   window.addEventListener('online',loadPublishedStands);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshIfStale()});
@@ -794,7 +727,6 @@ const adminApplications=$('#adminApplications');
 const adminPublishedStands=$('#adminPublishedStands');
 const adminManageMessage=$('#adminManageMessage');
 let adminPublishedSignature='';
-let adminSessionId=null,adminSessionVersion=0;
 const eventDateForm=$('#eventDateForm');
 const eventDateMessage=$('#eventDateMessage');
 let registrationOpen=null,registrationSaving=false,registrationSubmitted=false,surveyOpen=null,surveySaving=false,eventSettingsSequence=0;
@@ -882,15 +814,17 @@ function applyEventSettings(settings){
 function adminStatus(target,message){target.textContent=message}
 async function loadEventSettings(){
   const sequence=++eventSettingsSequence;
-  if(!supabaseClient){applyEventSettings(null);return}
+  if(!publicStandClient){applyEventSettings(null);return}
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
   try{
-    let {data,error}=await supabaseClient.from('event_settings').select('event_date,registrations_open,app_active,countdown_visible,survey_open').eq('id',true).maybeSingle();
-    if(error?.message?.includes('survey_open'))({data,error}=await supabaseClient.from('event_settings').select('event_date,registrations_open,app_active,countdown_visible').eq('id',true).maybeSingle());
-    if(error?.message?.includes('countdown_visible'))({data,error}=await supabaseClient.from('event_settings').select('event_date,registrations_open,app_active').eq('id',true).maybeSingle());
+    let {data,error}=await publicStandClient.from('event_settings').select('event_date,registrations_open,app_active,countdown_visible,survey_open').eq('id',true).abortSignal(controller.signal).maybeSingle();
+    if(error?.message?.includes('survey_open'))({data,error}=await publicStandClient.from('event_settings').select('event_date,registrations_open,app_active,countdown_visible').eq('id',true).abortSignal(controller.signal).maybeSingle());
+    if(error?.message?.includes('countdown_visible'))({data,error}=await publicStandClient.from('event_settings').select('event_date,registrations_open,app_active').eq('id',true).abortSignal(controller.signal).maybeSingle());
     if(sequence!==eventSettingsSequence)return;
     if(error||!data){applyEventSettings(null);return}
     applyEventSettings(data);
   }catch{if(sequence===eventSettingsSequence)applyEventSettings(null)}
+  finally{clearTimeout(timeout)}
 }
 loadEventSettings();
 const eventSettingsBroadcast='BroadcastChannel' in window?new BroadcastChannel('dorfflohmarkt-event-settings'):null;
@@ -906,7 +840,7 @@ window.addEventListener('online',loadEventSettings);
 window.addEventListener('pageshow',loadEventSettings);
 window.addEventListener('focus',loadEventSettings);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadEventSettings()});
-setInterval(()=>{if(document.visibilityState==='visible'&&navigator.onLine)loadEventSettings()},SUPABASE_REFRESH_INTERVAL);
+setInterval(()=>{if(document.visibilityState==='visible'&&navigator.onLine!==false)loadEventSettings()},30000);
 registrationToggle.addEventListener('click',async()=>{
   if(registrationSaving||registrationOpen===null||!supabaseClient)return;
   const next=!registrationOpen;
@@ -1024,14 +958,19 @@ async function enforceAdminSessionAge(session){
 window.addEventListener('focus',()=>{if(supabaseClient)void refreshAdmin()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&supabaseClient)void refreshAdmin()});
 async function refreshAdmin(){
-  if(!supabaseClient){adminStatus(adminLoginMessage,'Supabase ist noch nicht eingerichtet.');return}
+  if(!supabaseClient){window.DorfAdminBadge?.clear();adminStatus(adminLoginMessage,'Supabase ist noch nicht eingerichtet.');return}
   const {data:{session:storedSession}}=await supabaseClient.auth.getSession();
   const session=await enforceAdminSessionAge(storedSession)?storedSession:null;
-  if(adminSessionId!==(session?.user.id||null)){adminSessionId=session?.user.id||null;adminSessionVersion++;pendingCountSequence++;qualityReviews.clear();qualityReady=false;qualitySequence++;$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true;clearDeleteConfirmation();}
+  if(adminSessionId!==(session?.user.id||null)){adminSessionId=session?.user.id||null;adminSessionVersion++;adminBadgeAuthorized=false;pendingCountSequence++;window.DorfAdminBadge?.clear();qualityReviews.clear();qualityReady=false;qualitySequence++;$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true;clearDeleteConfirmation();}
   adminLoginForm.hidden=Boolean(session);adminDashboard.hidden=!session;
   renderGeocodingReport();
-  if(session){loadApplications();loadAdminPublishedStands();loadEventSettings();loadWithdrawalRequests();loadRecycleBin();loadAuditLog();loadSurveyResults();loadQualityReviews();loadStandEdits();window.DorfStandPhotos?.loadAdmin()}
-  else{setPendingApplicationCount(null);adminApplications.innerHTML='';$('#withdrawalRequests').textContent='';$('#standEditRequests').textContent='';$('#adminStandPhotos').textContent='';$('#standPhotoCount').textContent='–';$('#standEditCount').textContent='–';$('#withdrawalCount').textContent='–';updateAdminTodoCount();$('#exportStatus').textContent='';$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true}
+  if(session){
+    const roleVersion=adminSessionVersion,controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
+    try{const {data,error}=await supabaseClient.rpc('is_app_admin').abortSignal(controller.signal);if(roleVersion!==adminSessionVersion)return;adminBadgeAuthorized=!error&&data===true}catch{if(roleVersion!==adminSessionVersion)return;adminBadgeAuthorized=false}finally{clearTimeout(timeout)}
+    if(!adminBadgeAuthorized)window.DorfAdminBadge?.clear();
+    updateAdminTodoCount();
+    loadApplications();loadAdminPublishedStands();loadEventSettings();loadWithdrawalRequests();loadRecycleBin();loadAuditLog();loadSurveyResults();loadQualityReviews();loadStandEdits();window.DorfStandPhotos?.loadAdmin();window.DorfAdminBadge?.refresh()}
+  else{adminBadgeAuthorized=false;window.DorfAdminBadge?.clear();setPendingApplicationCount(null);adminApplications.innerHTML='';$('#withdrawalRequests').textContent='';$('#standEditRequests').textContent='';$('#adminStandPhotos').textContent='';$('#standPhotoCount').textContent='–';$('#standEditCount').textContent='–';$('#withdrawalCount').textContent='–';updateAdminTodoCount();$('#exportStatus').textContent='';$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true}
 }
 adminLoginForm.addEventListener('submit',async e=>{
   e.preventDefault();if(!supabaseClient){adminStatus(adminLoginMessage,'Supabase ist noch nicht eingerichtet.');return}
@@ -1041,7 +980,7 @@ adminLoginForm.addEventListener('submit',async e=>{
   if(error){adminStatus(adminLoginMessage,'Anmeldung fehlgeschlagen. Zugangsdaten oder Adminfreigabe prüfen.');return}
   await refreshAdmin();
 });
-$('#adminLogout').addEventListener('click',async()=>{await supabaseClient?.auth.signOut();await refreshAdmin()});
+$('#adminLogout').addEventListener('click',async()=>{adminBadgeAuthorized=false;try{await window.DorfAdminBadge?.disable()}catch{}await supabaseClient?.auth.signOut();await refreshAdmin()});
 supabaseClient?.auth.onAuthStateChange(()=>setTimeout(refreshAdmin,0));
 let bulkApprovalBusy=false,pendingApplications=[];
 function updateBulkApprovalButton(){
@@ -1252,6 +1191,7 @@ function updateAdminTodoCount(){
   badge.hidden=$('#pendingRegistrationsCount').textContent==='–';
   badge.textContent=known?String(total):'…';
   badge.setAttribute('aria-label',known?`${total} offene Aufgaben`:'Offene Aufgaben werden geladen');
+  globalThis.window?.DorfAdminBadge?.sync({authenticated:Boolean(adminSessionId)&&adminBadgeAuthorized,count:known&&!badge.hidden?total:null});
 }
 function setPendingApplicationCount(count){
   $('#pendingRegistrationsCount').textContent=count===null?'–':String(count);
@@ -1518,3 +1458,8 @@ $('#deleteAllConfirmation').addEventListener('submit',async event=>{
   finally{deleteAllBusy=false;form.querySelectorAll('button,input').forEach(el=>el.disabled=false)}
 });
 
+
+window.DorfAdminBadge?.configure({client:supabaseClient,onCount:count=>{
+ if(!adminSessionId||!adminBadgeAuthorized||!Number.isSafeInteger(count)||count<0)return;
+ const badge=$('#drawerAdminCount');badge.hidden=false;badge.textContent=String(count);badge.setAttribute('aria-label',`${count} offene Aufgaben`);
+}});

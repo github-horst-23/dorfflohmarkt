@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-app-version="dorfflohmarkt-v123">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -44,6 +44,7 @@
   <div class="scrim" id="scrim"></div>
 
   <aside id="appUnavailable" class="app-unavailable" role="status" hidden><div class="countdown-badge" role="timer" aria-label="Countdown bis zum Dorfflohmarkt am 1. September 2027"><span class="live-dot"></span><span class="countdown-content"><small class="countdown-date-label">NÄCHSTER DORFFLOHMARKT · 01.09.2027</small><strong class="countdown-timer">Countdown wird geladen …</strong></span></div><h1>Der Dorfflohmarkt ist derzeit nicht aktiv</h1><p>Die öffentlichen App-Funktionen sind pausiert. Bei Fragen erreichst du uns unter <a href="mailto:flohmarkt@dudenhofen.org">flohmarkt@dudenhofen.org</a>.</p></aside>
+  <p id="dataFreshnessNotice" class="data-freshness-notice" role="status" hidden>Standdaten konnten nicht aktualisiert werden. Die angezeigten Daten können veraltet sein. Bitte Verbindung prüfen.</p>
   <main>
     <section class="page active" id="page-karte">
       <div class="hero">
@@ -210,6 +211,9 @@
   <div class="install-dialog-actions"><button id="installNow" type="button" class="primary-button" hidden>App installieren</button><button id="installLater" type="button" class="secondary-button" autofocus>Im Browser fortfahren</button></div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
+  <script src="app-updates.js"></script>
+  <script src="badge-storage.js"></script>
+  <script src="admin-badge.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
