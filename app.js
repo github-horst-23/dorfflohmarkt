@@ -8,6 +8,7 @@ const SUPABASE_REFRESH_INTERVAL=5*60*1000;
 const GEOCODING_PROVIDER='here';
 const GEOCODING_MAX_AGE=29*24*60*60*1000;
 let stands=[];
+let recycleBinIds=null,recycleBinBusy=false,recycleBinSequence=0;
 let adminSessionId=null,adminSessionVersion=0;
 let qualityReviews=new Map(),qualityReady=false,qualitySequence=0,qualityRenderSequence=0;
 let appActive=null,appActivitySaving=false;
@@ -961,7 +962,7 @@ async function refreshAdmin(){
   if(!supabaseClient){adminStatus(adminLoginMessage,'Supabase ist noch nicht eingerichtet.');return}
   const {data:{session:storedSession}}=await supabaseClient.auth.getSession();
   const session=await enforceAdminSessionAge(storedSession)?storedSession:null;
-  if(adminSessionId!==(session?.user.id||null)){adminSessionId=session?.user.id||null;adminSessionVersion++;pendingCountSequence++;qualityReviews.clear();qualityReady=false;qualitySequence++;$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true;clearDeleteConfirmation();}
+  if(adminSessionId!==(session?.user.id||null)){adminSessionId=session?.user.id||null;adminSessionVersion++;recycleBinIds=null;recycleBinBusy=false;recycleBinSequence++;updateRecycleBinButton();$('#recycleBinList').textContent='';$('#emptyRecycleBinStatus').textContent='';pendingCountSequence++;qualityReviews.clear();qualityReady=false;qualitySequence++;$('#generatedLateToken').value='';$('#lateTokenOutput').hidden=true;clearDeleteConfirmation();}
   adminLoginForm.hidden=Boolean(session);adminDashboard.hidden=!session;
   renderGeocodingReport();
   if(session){loadApplications();loadAdminPublishedStands();loadEventSettings();loadWithdrawalRequests();loadRecycleBin();loadAuditLog();loadSurveyResults();loadQualityReviews();loadStandEdits();window.DorfStandPhotos?.loadAdmin()}
@@ -1131,18 +1132,43 @@ $('#qualityReport').addEventListener('click',async event=>{
   }catch{if(version!==adminSessionVersion||adminDashboard.hidden)return;$('#qualityReviewStatus').textContent='Status konnte nicht gespeichert werden. Bitte erneut versuchen.'}
   if(version===adminSessionVersion&&!adminDashboard.hidden)renderQualityReport();
 });
-async function loadRecycleBin(){
-  const host=$('#recycleBinList'),{data,error}=await supabaseClient.rpc('admin_recycle_bin');
-  if(error){host.textContent='Papierkorb noch nicht eingerichtet.';$('#recycleBinCount').textContent='–';updateAdminTodoCount();return}
-  $('#recycleBinCount').textContent=String((data||[]).length);updateAdminTodoCount();
-  host.innerHTML=(data||[]).map(item=>`<article class="admin-application"><h3>${escapeHtml(streetAddress(item.address))}</h3><p>Gelöscht: ${new Date(item.deleted_at).toLocaleString('de-DE')} · verfügbar bis ${new Date(item.expires_at).toLocaleDateString('de-DE')}</p><button class="primary-button" type="button" data-restore-stand="${escapeHtml(item.id)}">Wiederherstellen</button></article>`).join('')||'<p class="empty-inline">Der Papierkorb ist leer.</p>';
-  host.querySelectorAll('[data-restore-stand]').forEach(button=>button.addEventListener('click',async()=>{button.disabled=true;const {data:restored,error}=await supabaseClient.rpc('admin_restore_published_stand',{p_bin_id:button.dataset.restoreStand});if(error||restored!==true){toast('Stand konnte nicht wiederhergestellt werden.');button.disabled=false;return}await Promise.all([loadPublishedStands(),loadRecycleBin(),loadAuditLog()]);toast('Stand wiederhergestellt.')}));
+function updateRecycleBinButton(){
+ $('#emptyRecycleBin').disabled=recycleBinBusy||!recycleBinIds?.length;
 }
+async function loadRecycleBin(){
+ const version=adminSessionVersion,sequence=++recycleBinSequence;
+ const host=$('#recycleBinList');let data,error;
+ try{({data,error}=await supabaseClient.rpc('admin_recycle_bin'))}catch{error=true}
+ if(version!==adminSessionVersion||sequence!==recycleBinSequence||adminDashboard.hidden)return;
+ if(error){recycleBinIds=null;updateRecycleBinButton();host.textContent='Papierkorb noch nicht eingerichtet.';$('#recycleBinCount').textContent='–';updateAdminTodoCount();return}
+ recycleBinIds=(data||[]).map(item=>item.id);updateRecycleBinButton();
+ $('#recycleBinCount').textContent=String(recycleBinIds.length);updateAdminTodoCount();
+ host.innerHTML=(data||[]).map(item=>`<article class="admin-application"><h3>${escapeHtml(streetAddress(item.address))}</h3><p>Gelöscht: ${new Date(item.deleted_at).toLocaleString('de-DE')} · verfügbar bis ${new Date(item.expires_at).toLocaleDateString('de-DE')}</p><button class="primary-button" type="button" data-restore-stand="${escapeHtml(item.id)}">Wiederherstellen</button></article>`).join('')||'<p class="empty-inline">Der Papierkorb ist leer.</p>';
+ host.querySelectorAll('[data-restore-stand]').forEach(button=>button.addEventListener('click',async()=>{if(recycleBinBusy)return;button.disabled=true;const {data:restored,error}=await supabaseClient.rpc('admin_restore_published_stand',{p_bin_id:button.dataset.restoreStand});if(version!==adminSessionVersion||adminDashboard.hidden)return;if(error||restored!==true){toast('Stand konnte nicht wiederhergestellt werden.');button.disabled=false;return}await Promise.all([loadPublishedStands(),loadRecycleBin(),loadAuditLog()]);toast('Stand wiederhergestellt.')}));
+}
+$('#emptyRecycleBin').addEventListener('click',async()=>{
+ if(recycleBinBusy||!recycleBinIds?.length||adminDashboard.hidden)return;
+ const ids=[...recycleBinIds],version=adminSessionVersion,status=$('#emptyRecycleBinStatus');
+ if(!window.confirm(`${ids.length} Einträge im Papierkorb endgültig löschen? Sie können danach nicht wiederhergestellt werden. Veröffentlichte Stände und Anmeldungen bleiben erhalten.`))return;
+ recycleBinBusy=true;updateRecycleBinButton();status.textContent='Papierkorb wird geleert …';
+ try{
+  const {data,error}=await supabaseClient.rpc('admin_empty_recycle_bin',{p_ids:ids,p_confirmation:'PAPIERKORB LEEREN'});
+  if(version!==adminSessionVersion||adminDashboard.hidden)return;
+  if(error)throw error;
+  if(!Number.isInteger(data)||data!==ids.length)throw Error('unexpected_result');
+  status.textContent=`${data} Einträge endgültig gelöscht. Der Papierkorb wurde geleert.`;
+  await Promise.all([loadRecycleBin(),loadAuditLog()]);
+ }catch(error){
+  if(version!==adminSessionVersion||adminDashboard.hidden)return;
+  status.textContent=error?.message?.includes('recycle_bin_changed')?'Der Papierkorb hat sich inzwischen geändert. Bitte die aktualisierte Liste prüfen und erneut bestätigen.':'Papierkorb konnte nicht geleert werden. Bitte Verbindung, Adminrechte und Datenbankeinrichtung prüfen.';
+  await loadRecycleBin();
+ }finally{if(version===adminSessionVersion){recycleBinBusy=false;updateRecycleBinButton()}}
+});
 async function loadAuditLog(){
   const host=$('#auditLogList'),{data,error}=await supabaseClient.rpc('admin_audit_entries',{p_limit:100});
   if(error){host.textContent='Aktionsprotokoll noch nicht eingerichtet.';return}
-  const labels={insert:'Erstellt',update:'Geändert',delete:'Gelöscht',restore:'Wiederhergestellt',approve:'Freigegeben',reject:'Abgelehnt'};
-  host.innerHTML=(data||[]).map(item=>`<article class="audit-entry"><time>${new Date(item.created_at).toLocaleString('de-DE')}</time><strong>${escapeHtml(labels[item.action]||item.action)}</strong><span>${escapeHtml(item.details?.address||item.entity_type)}</span></article>`).join('')||'<p class="empty-inline">Noch keine protokollierten Aktionen.</p>';
+  const labels={insert:'Erstellt',update:'Geändert',delete:'Gelöscht',restore:'Wiederhergestellt',purge:'Papierkorb geleert',approve:'Freigegeben',reject:'Abgelehnt'};
+  host.innerHTML=(data||[]).map(item=>`<article class="audit-entry"><time>${new Date(item.created_at).toLocaleString('de-DE')}</time><strong>${escapeHtml(labels[item.action]||item.action)}</strong><span>${escapeHtml(item.details?.address||(item.action==='purge'?`${item.details?.count||0} Einträge`:item.entity_type))}</span></article>`).join('')||'<p class="empty-inline">Noch keine protokollierten Aktionen.</p>';
 }
 let surveyResponseTotal=null;
 async function loadSurveyResults(){
