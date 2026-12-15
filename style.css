@@ -519,3 +519,15 @@ body>.map-card.map-fullscreen{position:fixed;inset:0;z-index:1000;width:100%;hei
 @media(max-height:500px){#drawer{padding-top:12px}#drawer>.drawer-head{margin-bottom:12px}}
 
 .data-freshness-notice{margin:18px auto;padding:12px 16px;max-width:1000px;background:#fff7c2;border:1px solid #e8d55f;border-radius:10px;color:var(--ink);font-size:13px}.data-freshness-notice[hidden],.app-paused .data-freshness-notice{display:none}
+
+/* Smartphone navigation stays within easy thumb reach; the desktop header stays unchanged. */
+@media(max-width:680px){
+ #menuButton{position:fixed;inset:auto max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) auto;width:58px;height:58px;z-index:24;background:var(--green);border:1px solid var(--green-dark);box-shadow:0 6px 20px #18345e38;gap:5px}
+ #menuButton span{width:23px;background:#fff}
+ #menuButton:hover{background:var(--green-dark)}
+ #menuButton:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+ #menuButton[aria-expanded="true"]{visibility:hidden}
+ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+}
+
+.app-update-group:has(#openAppUpdate[hidden]){display:none}
