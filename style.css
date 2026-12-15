@@ -423,7 +423,7 @@ h1.page-title{margin:0 0 22px;font:600 clamp(27px,3.4vw,38px)/1.12 Manrope,sans-
 .drawer .app-update-dot{width:10px;height:10px;flex:0 0 10px;margin-left:auto;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px #fff7a8}
 
 .app-footer{gap:16px;flex-wrap:wrap;justify-content:center;line-height:1.5}.app-footer a{color:var(--green);font-size:12px}.app-footer>span{flex-basis:100%;text-align:center}
-#withdrawalForm{display:grid;gap:12px}#withdrawalForm label{display:grid;gap:6px}#withdrawalForm input{width:100%;min-width:0;padding:12px;border:1px solid var(--line);border-radius:7px;font-size:16px}
+#withdrawalForm{display:grid;gap:12px}#withdrawalForm label{display:grid;gap:6px}#withdrawalForm input{width:100%;min-width:0;min-height:42px;padding:10px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-weight:400}
 .success-state strong{overflow-wrap:anywhere}
 
 .app-footer .footer-icon{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:0 0 44px;padding:10px;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--green)}
