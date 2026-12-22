@@ -1,10 +1,15 @@
-const CACHE_NAME = 'dorfflohmarkt-v129';
+const CACHE_NAME = 'dorfflohmarkt-v132';
 const APP_FILES = [
   './',
   './index.html',
   './style.css?update-notice=1',
   './app.js?update-notice=1',
   './app-updates.js',
+  './leaflet.css',
+  './leaflet.js',
+  './supabase-js.js',
+  './dm-sans.woff2',
+  './manrope.woff2',
   './routing-client.js',
   './stand-edit.js',
   './stand-photos.js',

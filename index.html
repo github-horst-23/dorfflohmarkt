@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-app-version="dorfflohmarkt-v129">
+<html lang="de" data-app-version="dorfflohmarkt-v132">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,11 +10,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?update-notice=1" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="leaflet.css" />
 </head>
 <body class="app-paused">
   <header class="topbar">
@@ -187,7 +184,7 @@
           <li>Alle Teilnehmenden handeln vollständig auf eigene Rechnung, Haftung und Verantwortung.</li>
           <li>Sorgt eigenverantwortlich dafür, dass sich im Trubel des Flohmarkts niemand unberechtigt Zugang zu eurem Haus verschafft.</li>
         </ul></div></details>
-        <details class="notice-section"><summary>Datenschutz</summary><div class="notice-body"><p>Mit Absenden des Formulars erklärt ihr euch damit einverstanden, dass der OVD eure personenbezogenen Daten für die Durchführung des Dorfflohmarkts verarbeitet. Die Anmeldedaten werden technisch in einer Supabase-Datenbank gespeichert. Erst nach Prüfung werden Adresse und Verkaufsangaben in der öffentlichen Standliste angezeigt. Vor- und Nachnamen sowie E-Mail-Adressen bleiben privat und erscheinen dort nicht. Deine persönliche Abmeldephrase wird nur als Hash gespeichert. Abmeldeanfragen werden vom Organisationsteam geprüft; die internen Anmeldedaten werden dadurch nicht automatisch gelöscht. Freigeschaltete Admins können Anmeldedaten für die Organisation als vertrauliche Excel-Datei exportieren. Die freiwillige Nachbefragung speichert Rolle, Schulnote, Veranstaltungswünsche, Angaben zur bisherigen und künftigen Teilnahme sowie freiwillige Freitexte ohne Namen oder E-Mail-Adresse. Beim Erzeugen des druckbaren Flohmarktplans lädt der Browser einen QR-Code von api.qrserver.com; der QR-Inhalt ist ausschließlich die öffentliche App-Adresse.</p><p>Wenn die automatische Adresszuordnung aktiviert ist, werden veröffentlichte Standadressen zur Ermittlung der Kartenposition an HERE übermittelt. Namen und E-Mail-Adressen werden dabei nicht übertragen. Gültige Positionen werden vor Ablauf von 30 Tagen erneuert. Die Straßenkarte lädt Kartenbilder von OpenStreetMap; die Ansicht „Satellit / Luftbild“ lädt amtliche Luftbilder beim LVermGeo Rheinland-Pfalz. Dabei erhält der jeweilige Kartendienst technische Verbindungsdaten und den angefragten Kartenausschnitt. Weitere Informationen: <a href="https://legal.here.com/en-gb/privacy" target="_blank" rel="noreferrer">Datenschutz bei HERE</a>.</p><p>Standbetreiber können am Veranstaltungstag freiwillig ein Foto ihres Standes einreichen. Nach Prüfung durch das Organisationsteam ist es öffentlich in den Standdetails und über den Kartenpin abrufbar. Die Bilder werden in Supabase gespeichert, ohne die Standort-Metadaten des Originals zu übernehmen, und sieben Tage nach Ende des Veranstaltungstags zur Löschung vorgesehen. Bereits heruntergeladene Kopien lassen sich nicht zurückrufen. Bitte keine erkennbaren Personen fotografieren.</p><p>Erst beim Klick auf „Route planen“ wird der aktuelle Gerätestandort mit deiner Erlaubnis abgefragt. Standort und Positionen der favorisierten Stände werden zur Berechnung der Fußwege an routing.openstreetmap.de (FOSSGIS) übertragen. Der Dienst protokolliert Routenanfragen; siehe <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener noreferrer">Datenschutz und Nutzungsbedingungen</a>. Die App speichert den Gerätestandort nicht dauerhaft und überträgt ihn nicht an Supabase. Beim Öffnen der Navigationslinks erhält Google Maps die jeweiligen Routenpunkte.</p></div></details>
+        <details class="notice-section"><summary>Datenschutz</summary><div class="notice-body" id="privacyText"><p>Verantwortlich ist der Ortsverein Dudenhofen e.V., Carl-Zimmermann-Str. 25, 67373 Dudenhofen, <a href="mailto:vorstand@dudenhofen.org">vorstand@dudenhofen.org</a>. An diese Adresse kannst du dich auch wenden, wenn du Auskunft über deine Daten, ihre Berichtigung oder Löschung wünschst oder eine Einwilligung widerrufen möchtest. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p><p>Die App wird über GitHub Pages bereitgestellt. Beim Aufruf erhält GitHub technische Verbindungsdaten wie deine IP-Adresse; siehe <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Datenschutz bei GitHub</a>. Standdaten und Einstellungen lädt die App von Supabase, dabei fallen dort ebenfalls technische Verbindungsdaten an. Schriften und Programmbibliotheken sind Teil der App und werden nicht von anderen Anbietern geladen.</p><p>Auf deinem Gerät speichert die App deine Favoriten sowie die zuletzt geladene öffentliche Standliste mit den Veranstaltungseinstellungen. Die Standliste wird ohne Internet höchstens 48 Stunden lang angezeigt. Du kannst diese Daten jederzeit über die Browsereinstellungen löschen.</p><p>Mit Absenden des Formulars erklärt ihr euch damit einverstanden, dass der OVD eure personenbezogenen Daten für die Durchführung des Dorfflohmarkts verarbeitet. Die Anmeldedaten werden technisch in einer Supabase-Datenbank gespeichert. Erst nach Prüfung werden Adresse und Verkaufsangaben in der öffentlichen Standliste angezeigt. Vor- und Nachnamen sowie E-Mail-Adressen bleiben privat und erscheinen dort nicht. Deine persönliche Abmeldephrase wird nur als Hash gespeichert. Abmeldeanfragen werden vom Organisationsteam geprüft; die internen Anmeldedaten werden dadurch nicht automatisch gelöscht. Freigeschaltete Admins können Anmeldedaten für die Organisation als vertrauliche Excel-Datei exportieren. Die freiwillige Nachbefragung speichert Rolle, Schulnote, Veranstaltungswünsche, Angaben zur bisherigen und künftigen Teilnahme sowie freiwillige Freitexte ohne Namen oder E-Mail-Adresse. Beim Erzeugen des druckbaren Flohmarktplans lädt der Browser einen QR-Code von api.qrserver.com; der QR-Inhalt ist ausschließlich die öffentliche App-Adresse.</p><p>Wenn die automatische Adresszuordnung aktiviert ist, werden veröffentlichte Standadressen zur Ermittlung der Kartenposition an HERE übermittelt. Namen und E-Mail-Adressen werden dabei nicht übertragen. Gültige Positionen werden vor Ablauf von 30 Tagen erneuert. Die Straßenkarte lädt Kartenbilder von OpenStreetMap; die Ansicht „Satellit / Luftbild“ lädt amtliche Luftbilder beim LVermGeo Rheinland-Pfalz. Dabei erhält der jeweilige Kartendienst technische Verbindungsdaten und den angefragten Kartenausschnitt. Weitere Informationen: <a href="https://legal.here.com/en-gb/privacy" target="_blank" rel="noreferrer">Datenschutz bei HERE</a>.</p><p>Standbetreiber können am Veranstaltungstag freiwillig ein Foto ihres Standes einreichen. Nach Prüfung durch das Organisationsteam ist es öffentlich in den Standdetails und über den Kartenpin abrufbar. Die Bilder werden in Supabase gespeichert, ohne die Standort-Metadaten des Originals zu übernehmen, und ab dem Folgetag des Flohmarkts, 0 Uhr, nicht mehr angezeigt und anschließend automatisch gelöscht. Bereits heruntergeladene Kopien lassen sich nicht zurückrufen. Bitte keine erkennbaren Personen fotografieren.</p><p>Erst beim Klick auf „Route planen“ wird der aktuelle Gerätestandort mit deiner Erlaubnis abgefragt. Standort und Positionen der favorisierten Stände werden zur Berechnung der Fußwege an routing.openstreetmap.de (FOSSGIS) übertragen. Der Dienst protokolliert Routenanfragen; siehe <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener noreferrer">Datenschutz und Nutzungsbedingungen</a>. Die App speichert den Gerätestandort nicht dauerhaft und überträgt ihn nicht an Supabase. Beim Öffnen der Navigationslinks erhält Google Maps die jeweiligen Routenpunkte.</p></div></details>
       </div>
     </section>
 
@@ -200,7 +197,7 @@
       </div>
     </section>
   </main>
-  <footer class="app-footer" aria-label="Kontakt und Ortsverein"><a class="footer-icon" href="mailto:flohmarkt@dudenhofen.org" aria-label="Kontakt für nachträgliche Anmeldung oder Löschung: flohmarkt@dudenhofen.org" title="Kontakt: flohmarkt@dudenhofen.org – Nachträgliche Anmeldung oder Löschung"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a><a class="footer-icon" href="https://www.dudenhofen.org/" id="organizerHomepage" target="_blank" rel="noopener noreferrer" aria-label="Homepage des Ortsvereins in einem neuen Fenster öffnen" title="Homepage des Ortsvereins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/></svg></a></footer>
+  <footer class="app-footer" aria-label="Kontakt und Ortsverein"><a class="footer-icon" href="mailto:flohmarkt@dudenhofen.org" aria-label="Kontakt für nachträgliche Anmeldung oder Löschung: flohmarkt@dudenhofen.org" title="Kontakt: flohmarkt@dudenhofen.org – Nachträgliche Anmeldung oder Löschung"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a><a class="footer-icon" href="https://www.dudenhofen.org/" id="organizerHomepage" target="_blank" rel="noopener noreferrer" aria-label="Homepage des Ortsvereins in einem neuen Fenster öffnen" title="Homepage des Ortsvereins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/></svg></a><div class="footer-legal"><button type="button" data-legal="imprintDialog">Impressum</button><button type="button" data-legal="privacyDialog">Datenschutz</button></div></footer>
   
 
 <dialog id="installDialog" class="install-dialog" aria-labelledby="installHeading" aria-describedby="installDescription">
@@ -210,10 +207,31 @@
   <p id="installInstructions"></p>
   <div class="install-dialog-actions"><button id="installNow" type="button" class="primary-button" hidden>App installieren</button><button id="installLater" type="button" class="secondary-button" autofocus>Im Browser fortfahren</button></div>
 </dialog>
+<dialog id="imprintDialog" class="install-dialog legal-dialog" aria-labelledby="imprintHeading">
+  <h2 id="imprintHeading">Impressum</h2>
+  <h3>Angaben gemäß § 5 DDG</h3>
+  <p>Ortsverein Dudenhofen e.V.<br>Carl-Zimmermann-Str. 25<br>67373 Dudenhofen</p>
+  <h3>Geschäftsführender Vorstand</h3>
+  <p>Vorsitzender: Manfred Hick<br>Stellv.: Gudrun Ziegler<br>Adresse siehe oben</p>
+  <h3>Kontakt</h3>
+  <p>E-Mail: <a href="mailto:vorstand@dudenhofen.org">vorstand@dudenhofen.org</a><br>Telefon: <a href="tel:+49623298608">06232 / 986 08</a></p>
+  <h3>Vereinsregister</h3>
+  <p>VR 61152, Amtsgericht Ludwigshafen am Rhein</p>
+  <h3>Umsatzsteuer-Identifikationsnummer</h3>
+  <p>DE312192132</p>
+  <h3>Inhaltlich verantwortlich gemäß § 18 Abs. 2 MStV</h3>
+  <p>Manfred Hick, Adresse siehe oben</p>
+  <div class="install-dialog-actions"><button type="button" class="secondary-button" data-legal-close>Schließen</button></div>
+</dialog>
+<dialog id="privacyDialog" class="install-dialog legal-dialog" aria-labelledby="privacyHeading">
+  <h2 id="privacyHeading">Datenschutz</h2>
+  <div id="privacyDialogText"></div>
+  <div class="install-dialog-actions"><button type="button" class="secondary-button" data-legal-close>Schließen</button></div>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
   <script src="app-updates.js"></script>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="leaflet.js"></script>
+  <script src="supabase-js.js"></script>
   <script src="supabase-config.js"></script>
   <script src="geocoding-config.js"></script>
   <script src="geocoding-client.js"></script>
