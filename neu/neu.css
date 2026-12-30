@@ -60,7 +60,7 @@ body.neu{padding:0 0 var(--leiste);background:#fff;color:var(--ink);font:16px/1.
 @keyframes n-nicken{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 .n-fuss{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;padding:10px 18px 20px;font-size:14px}
 .n-fuss a,.n-fuss button{min-height:44px;display:flex;align-items:center;border:0;background:none;padding:0;color:var(--soft);font:inherit;text-decoration:underline;text-underline-offset:3px}
-.n-fuss-umfrage,.neu:not([data-seite=start]):not(.app-paused) .n-fuss [data-page=admin]{display:none!important}
+.n-fuss-umfrage,.neu:not(.n-pause) .n-fuss [data-page=admin]{display:none!important}
 .app-paused:not(.survey-closed) .n-fuss-umfrage{display:flex!important}
 .neu[data-seite=karte]:not(.app-paused) .n-fuss{display:none}
 .neu .app-unavailable{border:0;border-radius:24px;background:var(--sun);color:var(--ink);padding:28px 22px;margin:calc(24px + var(--oben)) 16px 12px}

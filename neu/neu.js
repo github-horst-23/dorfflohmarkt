@@ -466,6 +466,8 @@ retry.addEventListener('click',()=>{retry.disabled=true;Promise.allSettled([load
 window.renderAppActivity=function(){
   baseActivity();
   // Without any answer from the server the app is not paused, it just has no connection.
+  // Admins enter through Infos. Only a paused app hides Infos, so the footer link then stays as the way back in.
+  document.body.classList.toggle('n-pause',appActive===false);
   const lost=appActive===null;offBox.classList.toggle('n-ohne-netz',lost);
   offBox.querySelector('p').innerHTML=lost?'Das Internet ist langsam oder unterbrochen. Die App versucht es von selbst weiter.':offText;
   if(lost)offBox.querySelector('h1').textContent='Noch keine Verbindung';
