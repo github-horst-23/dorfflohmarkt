@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-app-version="dorfflohmarkt-v134">
+<html lang="de" data-app-version="dorfflohmarkt-v135">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -25,6 +25,7 @@
   <symbol id="i-vor" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   <symbol id="i-zurueck" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
   <symbol id="i-geh" viewBox="0 0 24 24"><circle cx="13" cy="4" r="1.800"/><path d="m9 21 2.500-6L14 17l1 4M11.500 15l1-6-4 2-1 3M12.500 9l2.500 3 3 .5"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
   <symbol id="i-ort" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><circle cx="12" cy="12" r="1.500"/><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22"/></symbol>
   <symbol id="i-ebene" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5"/></symbol>
@@ -193,6 +194,33 @@
   <section class="page" id="page-hinweise">
     <header class="n-kopf"><h1>Regeln und Infos</h1></header>
     <div class="n-inhalt notice-content">
+      <h2 class="n-abschnitt">Erklärvideos</h2>
+      <details class="notice-section n-videos">
+        <summary>Für Besucher</summary>
+        <div class="n-reihen">
+          <button type="button" class="n-reihe" data-video="besucher-1"><svg class="n-i"><use href="#i-film"/></svg><span>Stände finden</span></button>
+          <button type="button" class="n-reihe" data-video="besucher-2"><svg class="n-i"><use href="#i-film"/></svg><span>Stände merken</span></button>
+          <button type="button" class="n-reihe" data-video="besucher-3"><svg class="n-i"><use href="#i-film"/></svg><span>Rundweg planen</span></button>
+          <button type="button" class="n-reihe" data-video="besucher-4"><svg class="n-i"><use href="#i-film"/></svg><span>App installieren</span></button>
+          <button type="button" class="n-reihe" data-video="besucher-5"><svg class="n-i"><use href="#i-film"/></svg><span>Genauer suchen</span></button>
+          <button type="button" class="n-reihe" data-video="besucher-6"><svg class="n-i"><use href="#i-film"/></svg><span>Standfotos ansehen</span></button>
+          <button type="button" class="n-reihe" data-video="besucher-7"><svg class="n-i"><use href="#i-film"/></svg><span>Ohne Internet nutzen</span></button>
+          <button type="button" class="n-reihe" data-video="besucher-8"><svg class="n-i"><use href="#i-film"/></svg><span>Flohmarkt bewerten</span></button>
+        </div>
+      </details>
+      <details class="notice-section n-videos">
+        <summary>Für Ausrichter</summary>
+        <div class="n-reihen">
+          <button type="button" class="n-reihe" data-video="ausrichter-1"><svg class="n-i"><use href="#i-film"/></svg><span>Stand anmelden</span></button>
+          <button type="button" class="n-reihe" data-video="ausrichter-2"><svg class="n-i"><use href="#i-film"/></svg><span>Stand ändern</span></button>
+          <button type="button" class="n-reihe" data-video="ausrichter-3"><svg class="n-i"><use href="#i-film"/></svg><span>Stand abmelden</span></button>
+          <button type="button" class="n-reihe" data-video="ausrichter-4"><svg class="n-i"><use href="#i-film"/></svg><span>Standfoto hochladen</span></button>
+          <button type="button" class="n-reihe" data-video="ausrichter-5"><svg class="n-i"><use href="#i-film"/></svg><span>Regeln kurz erklärt</span></button>
+          <button type="button" class="n-reihe" data-video="ausrichter-6"><svg class="n-i"><use href="#i-film"/></svg><span>Mit Anmeldecode anmelden</span></button>
+          <button type="button" class="n-reihe" data-video="ausrichter-7"><svg class="n-i"><use href="#i-film"/></svg><span>Bestätigung sichern</span></button>
+          <button type="button" class="n-reihe" data-video="ausrichter-8"><svg class="n-i"><use href="#i-film"/></svg><span>Eigenen Stand prüfen</span></button>
+        </div>
+      </details>
       <h2 class="n-abschnitt">Hinweise</h2>
       <details class="notice-section"><summary>Verkauf und Standorte</summary><div class="notice-body"><ul>
           <li>Der Verkauf findet auf privatem Grund in den Höfen der angemeldeten Häuser statt. Dort verkaufen die Anwohner:innen private, gebrauchte Sachen.</li>
@@ -253,6 +281,11 @@
 </main>
 <footer class="n-fuss" aria-label="Rechtliches"><button type="button" data-legal="imprintDialog">Impressum</button><button type="button" data-legal="privacyDialog">Datenschutz</button><a href="mailto:flohmarkt@dudenhofen.org">Kontakt</a><a href="#nachbefragung" data-page="nachbefragung" class="n-fuss-umfrage">Nachbefragung</a><a href="#admin" data-page="admin">Admin</a></footer>
 
+<dialog id="videoDialog" class="n-video" aria-labelledby="videoTitel">
+  <header><h2 id="videoTitel"></h2><button type="button" id="videoZu" aria-label="Video schließen"><svg class="n-i"><use href="#i-x"/></svg></button></header>
+  <video controls playsinline preload="none"></video>
+  <p role="status" hidden>Das Video lässt sich gerade nicht laden. Prüfe bitte deine Internetverbindung.</p>
+</dialog>
 <dialog id="installDialog" class="install-dialog" aria-labelledby="installHeading" aria-describedby="installDescription">
   <img src="icon-192.png" width="64" height="64" alt="">
   <h2 id="installHeading">Dorfflohmarkt als App nutzen</h2>

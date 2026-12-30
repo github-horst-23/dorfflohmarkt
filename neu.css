@@ -339,3 +339,15 @@ button.n-pille{min-height:44px;border-radius:22px!important;font-weight:700!impo
 .neu .stand-insights,.neu #page-anmeldung .optional,#lateTokenForm>h2,#lateTokenForm>h2+p,.n-kopf p:empty,.neu #page-admin .registration-setting-row h3+p,.n-hinweis:empty,.n-griff small:empty,.neu #page-anmeldung .input-hint,.stand-photo-panel>summary+p,.photo-day-active #photoDayStatus{display:none}
 #neuMitStart .n-reihen{margin-top:22px}
 @media(max-width:899px){.n-mit-detail .n-knoepfe{display:none}}
+
+/* explainer videos */
+.n-videos .n-reihen{padding:0 0 14px}
+.n-videos .n-reihe{min-height:54px}
+.neu .n-video{width:min(calc(100vw - 24px),calc((100dvh - 110px)*.5625),440px);max-width:none;max-height:none;padding:0;overflow:hidden;background:#fff}
+.n-video::backdrop{background:rgba(0,20,40,.72)}
+.n-video header{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 18px}
+.neu .n-video h2{flex:1;margin:0;font-size:19px}
+.n-video header button{display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;background:none;color:var(--ink)}
+.n-video video{display:block;width:100%;aspect-ratio:9/16;background:#ffe100}
+.n-video video[hidden]{display:none}
+.n-video p{margin:0;padding:6px 18px 24px}
