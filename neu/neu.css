@@ -296,6 +296,7 @@ button.n-pille{min-height:44px;border-radius:22px!important;font-weight:700!impo
 
 /* Corrections against older rules */
 .n-tabs .n-nur-breit{display:none}
+@media(min-width:900px){.n-tabs .n-nur-schmal{display:none}}
 .n-tabs .n-zahl[data-leer]{display:none}
 .neu .n-fuss{background:none;border:0}
 .neu .n-zurueck{width:100%;max-width:720px;margin:-10px auto 4px;text-indent:0}
