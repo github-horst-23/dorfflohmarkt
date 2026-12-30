@@ -477,6 +477,17 @@ document.addEventListener('click',event=>{
   }
 });
 
+/* ---------- explainer videos (loaded only when opened, never stored for offline use) ---------- */
+const film=$('#videoDialog'),player=$('#videoDialog video'),filmError=$('#videoDialog p');
+$$('[data-video]').forEach(button=>button.addEventListener('click',()=>{
+  $('#videoTitel').textContent=button.textContent.trim();filmError.hidden=true;player.hidden=false;
+  player.src=`videos/${button.dataset.video}.mp4`;film.showModal();player.play().catch(()=>{});
+}));
+player.addEventListener('error',()=>{if(player.hasAttribute('src')){filmError.hidden=false;player.hidden=true}});
+$('#videoZu').addEventListener('click',()=>film.close());
+film.addEventListener('click',event=>{if(event.target===film)film.close()});
+film.addEventListener('close',()=>{if(film.open)return;player.pause();player.removeAttribute('src');player.load()});
+
 /* ---------- state of the event ---------- */
 const baseActivity=renderAppActivity,offBox=$('#appUnavailable'),offText=offBox.querySelector('p').innerHTML,retry=document.createElement('button');
 retry.type='button';retry.className='n-knopf';retry.textContent='Erneut versuchen';offBox.append(retry);
