@@ -4,7 +4,7 @@ Dieses Paket enthält die direkt auslieferbare Web-App mit Manifest, Service Wor
 
 ## Auf GitHub Pages veröffentlichen
 
-1. `Dorfflohmarkt-PWA-GitHub.zip` entpacken.
+1. `Dorfflohmarkt-GitHub.zip` entpacken.
 2. Alle enthaltenen Dateien in das Stammverzeichnis des vorhandenen GitHub-Repositories hochladen. `index.html`, `sw.js` und `manifest.webmanifest` müssen direkt im Stamm liegen.
    Die Datei `CNAME` im Repository nicht löschen, sie enthält die eigene Domain.
 3. Die Änderungen im Branch `main` übernehmen.
@@ -13,7 +13,9 @@ Dieses Paket enthält die direkt auslieferbare Web-App mit Manifest, Service Wor
 
 Das ZIP selbst wird nicht als einzelne Datei veröffentlicht. Die versteckte Datei `.nojekyll` gehört ebenfalls in das Repository.
 
-Dieses Paket verwendet den Service-Worker-Cache **dorfflohmarkt-v132**. Ein vollständig geladener neuer Stand erscheint in der App als Updatehinweis. **Jetzt aktualisieren** aktiviert ihn; **Später** lässt die bisherige Version geöffnet und hält den Menüpunkt **App aktualisieren** bereit.
+Dieses Paket verwendet den Service-Worker-Cache **dorfflohmarkt-v133**. Ein vollständig geladener neuer Stand erscheint in der App als Updatehinweis. **Jetzt aktualisieren** aktiviert ihn; **Später** lässt die bisherige Version geöffnet und hält den Menüpunkt **App aktualisieren** bereit.
+
+Der Ordner `neu` enthält nur noch eine Weiterleitung von der früheren Adresse `/neu/` zur App.
 
 ## Datenbank und Backend
 
@@ -34,7 +36,7 @@ Eine per `file://` geöffnete Datei unterstützt Installation, Service Worker un
 ## Prüfung nach der Veröffentlichung
 
 1. Karte und Standliste öffnen und Daten aktualisieren.
-2. Suche, Filter, Standdetails und Favoriten prüfen.
+2. Suche, Filter, Standdetails und Merkliste prüfen.
 3. Im Adminbereich Einstellungen und Aufgabenzähler laden.
 4. Bei pausierter App den Inaktiv-Hinweis und den Countdown-Schalter prüfen.
 5. Keine echten Anmeldungen oder Löschungen allein für einen Funktionstest ausführen.
