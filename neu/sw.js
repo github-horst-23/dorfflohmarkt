@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flohmarkt-neu-v7';
+const CACHE_NAME = 'flohmarkt-neu-v8';
 const APP_FILES = [
   './',
   './index.html',
