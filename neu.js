@@ -421,7 +421,13 @@ function renderJoin(){
 }
 $('#neuMitZurueck').addEventListener('click',()=>{if(layer().view)history.back();else renderJoin()});
 const baseRegistration=renderRegistrationAvailability;
-window.renderRegistrationAvailability=function(){baseRegistration();renderJoin();renderStart();if(registrationSubmitted)setTimeout(()=>{scrollTo(0,0);renderJoin()},0)};
+// After sending, only one entry keeps the confirmation. Going back skips the finished form steps.
+let confirmed=false;
+const oldStep=()=>registrationSubmitted&&layer().view==='reg'&&!layer().sent;
+window.renderRegistrationAvailability=function(){
+  if(registrationSubmitted&&!confirmed){confirmed=true;if(oldStep())history.replaceState({neu:{view:'reg',sent:true}},'')}
+  baseRegistration();renderJoin();renderStart();if(registrationSubmitted)setTimeout(()=>{scrollTo(0,0);renderJoin()},0);
+};
 const baseSurvey=renderSurveyAvailability;
 window.renderSurveyAvailability=function(){baseSurvey();renderStart()};
 // stand-photos.js adds its panel later and shows it only on the market day.
@@ -454,7 +460,7 @@ window.showPage=function(name){
   route();scrollTo({top:0,behavior:'instant'});
   const title=$(`#page-${page} h1`);if(title){title.tabIndex=-1;title.focus({preventScroll:true})}
 };
-addEventListener('hashchange',route);addEventListener('popstate',()=>{navigated=true;route()});
+addEventListener('hashchange',route);addEventListener('popstate',()=>{navigated=true;if(oldStep())history.back();else route()});
 wide.addEventListener('change',()=>{setSheet('peek');route()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&openId&&!$('dialog[open]'))leaveStand()});
 document.addEventListener('click',event=>{
@@ -467,7 +473,7 @@ document.addEventListener('click',event=>{
   else if(data.note){const field=$(`#surveyForm [name="rating"][value="${data.note}"]`);if(field)field.checked=true;showPage('nachbefragung')}
   else if(data.zu||data.ansichtNeu){
     if(data.zu)showPage(data.zu);
-    if(data.ansichtNeu){pushLayer({view:data.ansichtNeu});renderJoin();scrollTo(0,0);$('#neuMitTitel').focus({preventScroll:true})}
+    if(data.ansichtNeu){pushLayer({view:data.ansichtNeu,sent:registrationSubmitted});renderJoin();scrollTo(0,0);$('#neuMitTitel').focus({preventScroll:true})}
   }
 });
 
