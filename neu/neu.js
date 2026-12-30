@@ -316,6 +316,16 @@ $('#neuTourEnde').addEventListener('click',()=>endTour());
 /* ---------- start page ---------- */
 const row=(name,title,text,attributes)=>`<button type="button" class="n-reihe" ${attributes}>${icon(name)}<span>${title}${text?`<small>${text}</small>`:''}</span></button>`;
 let startMarkup='';
+// Open admin tasks: every way to Infos shows the same number as the Admin row there.
+const infoRow=()=>row('info','Regeln und Infos','','data-zu="hinweise"').replace('</button>','<b class="n-zahl" data-aufgaben hidden></b></button>');
+const adminCount=$('#drawerAdminCount');
+function mirrorTasks(){
+  for(const badge of $$('[data-aufgaben]')){
+    if(badge.textContent!==adminCount.textContent)badge.textContent=adminCount.textContent;
+    badge.hidden=adminCount.hidden;badge.setAttribute('aria-label',adminCount.getAttribute('aria-label')||'');
+  }
+}
+new MutationObserver(mirrorTasks).observe(adminCount,{childList:true,characterData:true,subtree:true,attributes:true});
 function renderStart(){
   const now=phase(),n=stands.length;
   const date=new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(marketDay).replace('. ','.\u00a0');
@@ -329,9 +339,9 @@ function renderStart(){
     nach:['Schön war’s!',surveyOpen===true?'Welche Schulnote gibst du?':'Danke an alle!',
       surveyOpen===true?`<div class="n-noten" role="group" aria-label="Schulnote von eins bis sechs">${[1,2,3,4,5,6].map(value=>`<button type="button" data-note="${value}">${value}</button>`).join('')}</div><p class="n-skala"><span>sehr gut</span><span>ungenügend</span></p>`:''],
   }[now];
-  const rows=(surveyOpen===true&&now!=='nach'?row('sprech','Nachbefragung','','data-zu="nachbefragung"'):'')+row('info','Regeln und Infos','','data-zu="hinweise"');
+  const rows=(surveyOpen===true&&now!=='nach'?row('sprech','Nachbefragung','','data-zu="nachbefragung"'):'')+infoRow();
   const markup=`<div class="n-held"><div class="n-org"><img src="ovd-logo.png" alt="">Ortsverein Dudenhofen</div><div class="n-gesicht">${smiley}</div><h1>${hero[0]}</h1>${hero[1]?`<p>${hero[1]}</p>`:''}${hero[2]?`<div class="n-helden-knoepfe">${hero[2]}</div>`:''}</div><div class="n-inhalt"><div class="n-reihen">${rows}</div></div>`;
-  if(markup!==startMarkup){startMarkup=markup;$('#neuStart').innerHTML=markup}
+  if(markup!==startMarkup){startMarkup=markup;$('#neuStart').innerHTML=markup;mirrorTasks()}
 }
 setInterval(renderStart,60000);
 
@@ -404,8 +414,9 @@ function renderJoin(){
     :registrationOpen===true?'<button type="button" class="n-knopf" data-ansicht-neu="reg">Stand anmelden</button>'
     :closed?`<div class="n-kasten"><b>Die Anmeldung ist geschlossen</b><p>Mit Anmeldecode vom Ortsverein geht es noch.</p><button type="button" class="n-knopf n-hell" data-ansicht-neu="reg">Anmeldecode eingeben</button></div>`
     :'<div class="n-kasten"><b>Die Anmeldung ist gerade nicht erreichbar</b><p>Bitte später noch einmal versuchen.</p></div>';
-  $('#neuMitStart').innerHTML=main+`<div class="n-reihen">${photo&&!photo.hidden?row('foto','Standfoto hochladen','','data-ansicht-neu="photo"'):''}${row('stift','Stand ändern','','data-ansicht-neu="edit"')}${row('x','Stand abmelden','','data-ansicht-neu="weg"')}${row('info','Regeln und Infos','','data-zu="hinweise"')}</div>`;
+  $('#neuMitStart').innerHTML=main+`<div class="n-reihen">${photo&&!photo.hidden?row('foto','Standfoto hochladen','','data-ansicht-neu="photo"'):''}${row('stift','Stand ändern','','data-ansicht-neu="edit"')}${row('x','Stand abmelden','','data-ansicht-neu="weg"')}${infoRow()}</div>`;
   $('#neuMitStart').hidden=Boolean(view);
+  mirrorTasks();
 }
 $('#neuMitZurueck').addEventListener('click',()=>{if(layer().view)history.back();else renderJoin()});
 const baseRegistration=renderRegistrationAvailability;
@@ -485,4 +496,11 @@ window.setMarketDate=function(value){const result=baseDate(value);renderStart();
 
 setSheet('peek');renderFilterSelection();renderStands();renderJoin();route();
 if(location.hash==='#anmeldung')loadEventSettings();
+// A remembered admin session can start loading before stand-edit.js and stand-photos.js are there. Fetch those two counts then.
+addEventListener('load',()=>{
+  if($('#adminDashboard').hidden)return;
+  const missing=id=>!/^\d+$/.test($(id)?.textContent.trim()||'');
+  if(missing('#standEditCount'))loadStandEdits();
+  if(missing('#standPhotoCount'))window.DorfStandPhotos?.loadAdmin();
+});
 })();
