@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-app-version="flohmarkt-neu-v1">
+<html lang="de" data-app-version="flohmarkt-neu-v2">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -103,7 +103,7 @@
   </section>
 
   <section class="page n-mit" id="page-anmeldung" data-ansicht="">
-    <header class="n-kopf"><button type="button" class="n-zurueck" id="neuMitZurueck" hidden><svg class="n-i"><use href="#i-zurueck"/></svg><span>Zurück</span></button><h1 id="neuMitTitel" tabindex="-1">Mitmachen</h1><p id="neuMitText"></p><div class="n-schritte" id="neuSchritte" aria-hidden="true" hidden><i></i><i></i><i></i></div></header>
+    <header class="n-kopf"><button type="button" class="n-zurueck" id="neuMitZurueck" hidden><svg class="n-i"><use href="#i-zurueck"/></svg><span>Zurück</span></button><h1 id="neuMitTitel" tabindex="-1">Mitmachen</h1><p id="neuMitText"></p><div class="n-schritte" id="neuSchritte" role="img" hidden><i></i><i></i><i></i></div></header>
     <div class="n-inhalt">
       <div id="neuMitStart"></div>
       <div class="form-shell">
@@ -145,12 +145,12 @@
   </section>
 
 <section class="page" id="page-nachbefragung">
-      <header class="n-kopf"><h1>Nachbefragung</h1><p>Wie war der Dorfflohmarkt?</p></header>
+      <header class="n-kopf"><h1>Nachbefragung</h1></header>
       <div class="form-shell survey-shell">
         
         <p id="surveyAvailability" class="admin-message" role="status" hidden></p>
         <form id="surveyForm">
-          <p>Hilf uns, den nächsten Dorfflohmarkt zu verbessern. Die Antworten sind anonym; Name und E-Mail-Adresse werden nicht abgefragt.</p>
+          <p>Anonym, ohne Name und E-Mail-Adresse.</p>
           <label>Ich war dabei als <small class="required-note">Pflichtfeld</small><select name="role" required><option value="">Bitte auswählen</option><option>Besucher</option><option>Anbieter</option></select></label>
           <fieldset>
             <legend>Wie war dein Flohmarkterlebnis im Gesamten (Organisation, Durchführung, Werbung)? <small class="required-note">Pflichtfeld</small></legend>
@@ -190,9 +190,9 @@
     </section>
 
   <section class="page" id="page-hinweise">
-    <header class="n-kopf"><h1>Regeln und Infos</h1><p>Beginn um 10 Uhr, Ende gegen 16 Uhr, bei jedem Wetter.</p></header>
+    <header class="n-kopf"><h1>Regeln und Infos</h1></header>
     <div class="n-inhalt notice-content">
-      <h2 class="n-abschnitt">Hinweise zum Dorfflohmarkt</h2>
+      <h2 class="n-abschnitt">Hinweise</h2>
       <details class="notice-section"><summary>Verkauf und Standorte</summary><div class="notice-body"><ul>
           <li>Der Verkauf findet auf privatem Grund in den Höfen der angemeldeten Häuser statt. Dort verkaufen die Anwohner:innen private, gebrauchte Sachen.</li>
           <li>Bevor ein Haus einen Stand anmeldet, muss die Eigentümerin oder der Eigentümer die Genehmigung erteilt haben.</li>
@@ -227,16 +227,16 @@
       
       <h2 class="n-abschnitt">App</h2>
       <div class="n-reihen">
-        <button type="button" id="installButton" class="n-reihe" hidden><svg class="n-i"><use href="#i-handy"/></svg><span>App installieren<small>Direkt vom Startbildschirm öffnen</small></span></button>
-        <button type="button" id="openAppUpdate" class="n-reihe" hidden><svg class="n-i"><use href="#i-neu"/></svg><span>App aktualisieren<small>Eine neue Version ist verfügbar</small></span></button>
-        <button type="button" id="refreshStands" class="n-reihe" aria-busy="false"><svg class="n-i"><use href="#i-neu"/></svg><span>Standdaten aktualisieren<small>Passiert sonst automatisch</small></span></button>
-        <button type="button" id="printMarketGuide" class="n-reihe"><svg class="n-i"><use href="#i-druck"/></svg><span>Flohmarktplan drucken<small>Alle Stände auf Papier</small></span></button>
+        <button type="button" id="installButton" class="n-reihe" hidden><svg class="n-i"><use href="#i-handy"/></svg><span>App installieren</span></button>
+        <button type="button" id="openAppUpdate" class="n-reihe" hidden><svg class="n-i"><use href="#i-neu"/></svg><span>App aktualisieren</span></button>
+        <button type="button" id="refreshStands" class="n-reihe" aria-busy="false"><svg class="n-i"><use href="#i-neu"/></svg><span>Standdaten aktualisieren</span></button>
+        <button type="button" id="printMarketGuide" class="n-reihe"><svg class="n-i"><use href="#i-druck"/></svg><span>Flohmarktplan drucken</span></button>
       </div>
       <h2 class="n-abschnitt">Ortsverein</h2>
       <div class="n-reihen">
-        <a class="n-reihe" href="mailto:flohmarkt@dudenhofen.org"><svg class="n-i"><use href="#i-post"/></svg><span>Kontakt<small>flohmarkt@dudenhofen.org</small></span></a>
-        <a class="n-reihe" href="https://www.dudenhofen.org/" id="organizerHomepage" target="_blank" rel="noopener noreferrer"><svg class="n-i"><use href="#i-welt"/></svg><span>Homepage des Ortsvereins<small>www.dudenhofen.org</small></span></a>
-        <a class="n-reihe" href="#admin" data-page="admin"><svg class="n-i"><use href="#i-schloss"/></svg><span>Admin<small>Für das Organisationsteam</small></span><b class="n-zahl" id="drawerAdminCount" aria-live="polite" hidden></b></a>
+        <a class="n-reihe" href="mailto:flohmarkt@dudenhofen.org"><svg class="n-i"><use href="#i-post"/></svg><span>E-Mail an den Ortsverein</span></a>
+        <a class="n-reihe" href="https://www.dudenhofen.org/" id="organizerHomepage" target="_blank" rel="noopener noreferrer"><svg class="n-i"><use href="#i-welt"/></svg><span>Homepage des Ortsvereins</span></a>
+        <a class="n-reihe" href="#admin" data-page="admin"><svg class="n-i"><use href="#i-schloss"/></svg><span>Admin</span><b class="n-zahl" id="drawerAdminCount" aria-live="polite" hidden></b></a>
       </div>
     </div>
   </section>

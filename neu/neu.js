@@ -28,7 +28,7 @@ function shortCategory(value,context=true){
   if(text==='Antiquitäten / Sammlerobjekte')return 'Antiquitäten, Sammlerstücke';
   return text;
 }
-const offers=stand=>(stand.categories||[]).map(value=>shortCategory(value)).join(', ')||'Noch keine Angaben zum Angebot';
+const offers=stand=>(stand.categories||[]).map(value=>shortCategory(value)).join(', ').replace(/(\d)–(\d)/g,'$1\u2060–\u2060$2')||'Noch keine Angaben zum Angebot';
 const food=stand=>stand.food_available==='Ja'?(stand.food_description||'Mit Verpflegung'):'';
 const metres=(a,b)=>{const rad=Math.PI/180,x=(b.lng-a.lng)*rad*Math.cos((a.lat+b.lat)/2*rad),y=(b.lat-a.lat)*rad;return Math.hypot(x,y)*6371000};
 const away=stand=>here&&hasStandPosition(stand)?`${walkingDistance(metres(here,stand))} Luftlinie`:'';
@@ -102,7 +102,6 @@ function keepFocus(render){
 }
 window.renderStands=function(){keepFocus(()=>{
   const found=stands.filter(matches).sort(compareStandAddresses);
-  const filtered=Boolean(search)||activeFilter!=='Alle'||Object.values(featureFilters).some(Boolean);
   if(tourOn)$('#standGrid').innerHTML=tourOrder().map(standRow).join('');
   else if(here){
     const near=stand=>hasStandPosition(stand)?metres(here,stand):Infinity;
@@ -112,7 +111,7 @@ window.renderStands=function(){keepFocus(()=>{
     return list.length?`<h2 class="n-gebiet">${label} <span>${list.length}</span></h2>${list.map(standRow).join('')}`:'';
   }).join('');
   $('#neuAnzahl').textContent=count(found.length);
-  $('#neuSortierung').textContent=(filtered?'passen zu deiner Auswahl':phase()==='tag'?'sind heute dabei':'sind angemeldet').replace(/^(passen|sind)/,verb=>found.length===1?{passen:'passt',sind:'ist'}[verb]:verb)+(here?', die nächsten zuerst':'');
+  $('#neuSortierung').textContent=here?'die nächsten zuerst':'';
   if(tourOn){const open=tourOrder().filter(stand=>!visited().includes(stand.id)).length;$('#neuAnzahl').textContent='Dein Rundweg';$('#neuSortierung').textContent=open?`noch ${count(open)}`:'alle Stände besucht'}
   const empty=$('#noStands');empty.hidden=found.length>0;
   empty.innerHTML=stands.length?`Dazu haben wir nichts gefunden.<button type="button" class="n-knopf n-hell" data-alles>Alle Stände zeigen</button>`:'Noch keine Stände veröffentlicht. Sobald der Ortsverein Anmeldungen freigibt, erscheinen sie hier.';
@@ -136,7 +135,7 @@ function toggleFavorite(id){
 
 /* ---------- sheet ---------- */
 const sheetBox=$('#neuBlatt'),grip=$('#neuGriff');let sheet='peek';
-const sheetOffset=position=>{const height=sheetBox.offsetHeight;return position==='full'?0:position==='half'?height*.42:Math.max(0,height-82)};
+const sheetOffset=position=>{const height=sheetBox.offsetHeight;return position==='full'?0:position==='half'?height*.42:Math.max(0,height-64)};
 function setSheet(position){
   sheet=position;const flat=wide.matches;$('#page-karte').dataset.blatt=position;
   sheetBox.style.transform=flat?'':`translateY(${sheetOffset(position)}px)`;
@@ -223,8 +222,8 @@ $('#neuStandort').addEventListener('click',async event=>{
 const detail=$('#neuDetail');
 function renderDetail(){
   const stand=stands.find(value=>value.id===openId);if(!stand)return;
-  const saved=favorites.includes(openId),meta=[standArea(stand)==='north'?'Dudenhofen Nord':'Dudenhofen Süd',away(stand),phase()==='tag'?'heute ab 10 Uhr':''].filter(Boolean);
-  detail.innerHTML=`<button type="button" class="n-zu" data-zu-detail aria-label="Schließen">${icon('x')}</button><h2>${esc(streetAddress(stand.address))}</h2><p class="n-meta">${meta.map(value=>`<span>${esc(value)}</span>`).join('')}</p><ul class="n-tags">${food(stand)?`<li class="n-essen">${esc(food(stand))}</li>`:''}${(stand.categories||[]).map(value=>`<li>${esc(String(value).replace(/^Sonstiges:\s*/i,''))}</li>`).join('')||'<li>Noch keine Angaben zum Angebot</li>'}</ul>${globalThis.DorfStandPhotos?.button(stand.id)||''}${hasStandPosition(stand)?'':'<p class="n-hinweis">Die genaue Position auf der Karte fehlt noch.</p>'}<div class="n-zwei"><button type="button" class="n-knopf n-hell" data-merk="${esc(stand.id)}" aria-pressed="${saved}">${icon('stern')}${saved?'Gemerkt':'Merken'}</button><a class="n-knopf" href="${esc(walkURL(stand))}" target="_blank" rel="noopener noreferrer">${icon('geh')}Hinlaufen</a></div>`;
+  const saved=favorites.includes(openId),meta=[away(stand)].filter(Boolean);
+  detail.innerHTML=`<button type="button" class="n-zu" data-zu-detail aria-label="Schließen">${icon('x')}</button><h2>${esc(streetAddress(stand.address))}</h2>${meta.length?`<p class="n-meta">${esc(meta[0])}</p>`:''}<ul class="n-tags">${food(stand)?`<li class="n-essen">${esc(food(stand))}</li>`:''}${(stand.categories||[]).map(value=>`<li>${esc(String(value).replace(/^Sonstiges:\s*/i,''))}</li>`).join('')||'<li>Noch keine Angaben zum Angebot</li>'}</ul>${globalThis.DorfStandPhotos?.button(stand.id)||''}${hasStandPosition(stand)?'':'<p class="n-hinweis">Die genaue Position auf der Karte fehlt noch.</p>'}<div class="n-zwei"><button type="button" class="n-knopf n-hell" data-merk="${esc(stand.id)}" aria-pressed="${saved}">${icon('stern')}${saved?'Gemerkt':'Merken'}</button><a class="n-knopf" href="${esc(walkURL(stand))}" target="_blank" rel="noopener noreferrer">${icon('geh')}Hinlaufen</a></div>`;
 }
 let returnFocus=null;
 function showStand(id){
@@ -274,10 +273,10 @@ function tourOrder(){
 function renderTour(){
   const order=tourOrder(),plan=planned(),seen=visited(),open=order.filter(stand=>!seen.includes(stand.id));
   $('#neuMerkVoll').hidden=!order.length;$('#neuMerkLeer').hidden=order.length>0;
-  $('#favoritesSummary').textContent=!order.length?'Dein eigener Rundweg durchs Dorf':open.length<order.length?`${count(order.length)}, ${open.length?`noch ${open.length} offen`:'alle besucht'}`:`${count(order.length)} auf deinem Rundweg`;
+  $('#favoritesSummary').textContent=!order.length?'':open.length<order.length?`${count(order.length)}, ${open.length?`noch ${open.length} offen`:'alle besucht'}`:count(order.length);
   $('#neuTourKarte').disabled=!townMap||!order.some(hasStandPosition);
   if(!plan&&order.length&&!favoriteRouteState.busy&&/^Die Reihenfolge wird ab deinem/.test($('#routePlannerMessage').textContent))
-    $('#routePlannerMessage').textContent='Die Reihenfolge ist ein Vorschlag nach Luftlinie. „Route planen“ berechnet echte Fußwege ab deinem Standort.';
+    $('#routePlannerMessage').textContent='';
   $('#neuTour').innerHTML=order.map((stand,index)=>{
     const done=seen.includes(stand.id),leg=plan?.legs[index],name=esc(streetAddress(stand.address));
     const meta=[leg?`${walkingDistance(leg.distance)}, etwa ${walkingTime(leg.duration)}${index?' weiter':' ab deinem Standort'}`:away(stand),food(stand)].filter(Boolean).map(esc).join(' · ');
@@ -294,7 +293,7 @@ window.showFavoriteRoute=function(result){
     const portion=legs.slice(start,start+4),from=start?legs[start-1].stop:origin;
     segments.push(`<a class="n-knopf n-hell" href="${esc(mapsWalkingURL(from,portion.map(leg=>leg.stop)))}" target="_blank" rel="noopener noreferrer">${legs.length<=4?'In Google Maps öffnen':`Etappe ${segments.length+1}: ${portion.length>1?`Stopps ${start+1}–${start+portion.length}`:`Stopp ${start+1}`}`}</a>`);
   }
-  host.innerHTML=`<h2>${walkingDistance(result.distance)}, etwa ${walkingTime(result.duration)}</h2><p>Reine Gehzeit ab deinem Standort um ${time} Uhr, ohne Rückweg.${precision}${exact?'':' Bei mehr als 16 Stopps ist die Reihenfolge eine Näherung.'}</p><div class="n-etappen">${segments.join('')}</div><details><summary>Hinweise zur Route</summary><p>Folge der Reihenfolge in der Liste. Google Maps kann Wege anders berechnen. Falls dort Zwischenstopps fehlen, nutze „Hinlaufen“ am jeweiligen Stand. „Neu planen“ startet an deinem dann aktuellen Standort.</p></details><p class="route-credit">Fußwege: <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener noreferrer">FOSSGIS / OSRM</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-Mitwirkende</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Karte verbessern</a></p>`;
+  host.innerHTML=`<h2>${walkingDistance(result.distance)}, etwa ${walkingTime(result.duration)}</h2><p>Ab deinem Standort um ${time} Uhr, ohne Rückweg.${precision}${exact?'':' Bei mehr als 16 Stopps ist die Reihenfolge eine Näherung.'}</p><div class="n-etappen">${segments.join('')}</div><details><summary>Hinweise zur Route</summary><p>Folge der Reihenfolge in der Liste. Google Maps kann Wege anders berechnen. Falls dort Zwischenstopps fehlen, nutze „Hinlaufen“ am jeweiligen Stand. „Neu planen“ startet an deinem dann aktuellen Standort.</p></details><p class="route-credit">Fußwege: <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener noreferrer">FOSSGIS / OSRM</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-Mitwirkende</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Karte verbessern</a></p>`;
   host.hidden=false;renderTour();
 };
 function startTour(){
@@ -315,30 +314,23 @@ $('#neuTourKarte').addEventListener('click',startTour);
 $('#neuTourEnde').addEventListener('click',()=>endTour());
 
 /* ---------- start page ---------- */
-const row=(name,title,text,attributes)=>`<button type="button" class="n-reihe" ${attributes}>${icon(name)}<span>${title}<small>${text}</small></span></button>`;
+const row=(name,title,text,attributes)=>`<button type="button" class="n-reihe" ${attributes}>${icon(name)}<span>${title}${text?`<small>${text}</small>`:''}</span></button>`;
 let startMarkup='';
 function renderStart(){
-  const now=phase(),n=stands.length,withFood=stands.filter(stand=>stand.food_available==='Ja').length;
+  const now=phase(),n=stands.length;
   const date=new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(marketDay).replace('. ','.\u00a0');
   const days=Math.round((marketDay-new Date(new Date().setHours(0,0,0,0)))/864e5);
   const join=registrationOpen===true?'<button type="button" class="n-knopf" data-zu="anmeldung" data-ansicht-neu="reg">Stand anmelden</button>':'';
   const look=n?`<button type="button" class="n-knopf${join?' n-weiss':''}" data-zu="karte">Stände ansehen</button>`:'';
   const hero={
-    offen:['Dorf&shy;flohmarkt Dudenhofen','In den Höfen gibt es Gebrauchtes, Kurioses und Selbstgebackenes.',join+look],
-    vor:[days===1?'Morgen ist Flohmarkt!':`Noch<br>${days} Tage`,`Dorfflohmarkt am ${date}.${registrationOpen===true?' Bist du mit deinem Hof dabei?':''}`,join+look],
-    tag:['Heute ist Flohmarkt!',`${n?`${count(n,'Hof freut','Höfe freuen')} sich auf dich`:'Die Höfe freuen sich auf dich'}, von 10 bis etwa 16 Uhr.`,'<button type="button" class="n-knopf" data-zu="karte">Zur Karte</button>'],
-    nach:['Schön war’s!',surveyOpen===true?'Welche Schulnote gibst du dem Dorfflohmarkt?':'Danke an alle Höfe, Helfer und Besucher.',
+    offen:['Dorf&shy;flohmarkt Dudenhofen','',join+look],
+    vor:[days===1?'Morgen ist Flohmarkt!':`Noch<br>${days} Tage`,`${date},<br>10 bis 16 Uhr`,join+look],
+    tag:['Heute ist Flohmarkt!',`${n?`${count(n,'Hof','Höfe')}, `:''}10 bis 16 Uhr`,'<button type="button" class="n-knopf" data-zu="karte">Zur Karte</button>'],
+    nach:['Schön war’s!',surveyOpen===true?'Welche Schulnote gibst du?':'Danke an alle!',
       surveyOpen===true?`<div class="n-noten" role="group" aria-label="Schulnote von eins bis sechs">${[1,2,3,4,5,6].map(value=>`<button type="button" data-note="${value}">${value}</button>`).join('')}</div><p class="n-skala"><span>sehr gut</span><span>ungenügend</span></p>`:''],
   }[now];
-  const rows=[
-    now!=='nach'||n?row('karte','Karte der Höfe',n?`${count(n)}${withFood?`, davon ${withFood} mit Essen oder Getränken`:''}`:'Die ersten Stände folgen bald','data-zu="karte"'):'',
-    row('stern','Deine Merkliste',favorites.length?`${count(favorites.length)} gemerkt`:'Merk dir Stände für deinen Rundweg','data-zu="favoriten"'),
-    row('mit','Mitmachen','Stand anmelden, ändern oder abmelden','data-zu="anmeldung"'),
-    surveyOpen===true&&now!=='nach'?row('sprech','Nachbefragung','Deine Meinung, ohne Namen','data-zu="nachbefragung"'):'',
-    row('info','Regeln und Infos','Hinweise, Drucken, Installieren, Datenschutz','data-zu="hinweise"'),
-  ].join('');
-  const facts=now==='nach'?'':`<h2 class="n-abschnitt">Auf einen Blick</h2><ul class="n-fakten"><li><b>10–16</b>Uhr, jeder Hof schließt selbst</li>${n?`<li><b>${n}</b>${n===1?'Hof ist':'Höfe sind'} dabei</li>`:''}<li><b>Immer</b>bei jedem Wetter</li></ul>`;
-  const markup=`<div class="n-held"><div class="n-org"><img src="ovd-logo.png" alt="">Ortsverein Dudenhofen</div><div class="n-gesicht">${smiley}</div><h1>${hero[0]}</h1><p>${hero[1]}</p>${hero[2]?`<div class="n-helden-knoepfe">${hero[2]}</div>`:''}</div><div class="n-inhalt">${facts}<h2 class="n-abschnitt">${now==='nach'?'Wie es weitergeht':'Wohin möchtest du?'}</h2><div class="n-reihen">${rows}</div></div>`;
+  const rows=(surveyOpen===true&&now!=='nach'?row('sprech','Nachbefragung','','data-zu="nachbefragung"'):'')+row('info','Regeln und Infos','','data-zu="hinweise"');
+  const markup=`<div class="n-held"><div class="n-org"><img src="ovd-logo.png" alt="">Ortsverein Dudenhofen</div><div class="n-gesicht">${smiley}</div><h1>${hero[0]}</h1>${hero[1]?`<p>${hero[1]}</p>`:''}${hero[2]?`<div class="n-helden-knoepfe">${hero[2]}</div>`:''}</div><div class="n-inhalt"><div class="n-reihen">${rows}</div></div>`;
   if(markup!==startMarkup){startMarkup=markup;$('#neuStart').innerHTML=markup}
 }
 setInterval(renderStart,60000);
@@ -346,7 +338,7 @@ setInterval(renderStart,60000);
 /* ---------- join: overview, registration in three steps, existing panels ---------- */
 const join=$('#page-anmeldung'),shell=join.querySelector('.form-shell'),form=$('#registrationForm');
 const panels={reg:'#registrationPanel',edit:'.stand-edit-panel',photo:'.stand-photo-panel',weg:'details:has(#withdrawalForm)'};
-const steps=[['Wo ist dein Stand?','Nur diese Adresse steht später auf der Karte.'],['Was gibt es bei dir?','Tippe alles an, was passt.'],['Wer bist du?','Name und E-Mail sieht nur der Ortsverein.']];
+const steps=[['Wo ist dein Stand?',''],['Was gibt es bei dir?',''],['Wer bist du?','Das sieht nur der Ortsverein.']];
 for(const input of $$('#page-anmeldung .category-options input[name="category"]')){const label=input.nextElementSibling;if(label)label.textContent=shortCategory(input.value,false)}
 for(const group of $$('#page-anmeldung .category-group')){group.open=true;const title=group.querySelector('summary');title.tabIndex=-1;title.addEventListener('click',event=>event.preventDefault())}
 const stepBoxes=steps.map((_,index)=>{const box=document.createElement('div');box.className='n-schritt';box.dataset.schritt=index+1;return box});
@@ -362,6 +354,14 @@ const preview=document.createElement('div');preview.className='n-vorschau';
   form.querySelector('[name="firstName"]').autocomplete='given-name';form.querySelector('[name="lastName"]').autocomplete='family-name';
 }
 let step=1,view='';
+for(const mark of $$('label>.required-note')){ // Keep the mark on the same line as its label.
+  const text=mark.previousSibling;if(text?.nodeType!==3)continue;
+  const line=document.createElement('span');mark.before(line);line.append(text,mark);
+}
+{
+  const lost='Bestätigung verloren? <a href="mailto:flohmarkt@dudenhofen.org">flohmarkt@dudenhofen.org</a>';
+  for(const name of ['edit','weg']){const text=shell.querySelector(`${panels[name]}>p`);if(text)text.innerHTML=lost}
+}
 function stepValid(number){
   if(registrationSubmitted)return true;
   const box=stepBoxes[number-1];
@@ -374,7 +374,7 @@ function stepValid(number){
 function renderPreview(){
   const data=new FormData(form),other=String(data.get('otherOffer')||'').trim();
   const stand={address:localStandAddress(data.get('address')),categories:[...data.getAll('category'),...(other?[other]:[])],food_available:data.get('foodAvailable'),food_description:data.get('foodDescription')};
-  preview.innerHTML=`<p>So erscheint dein Stand nach der Freigabe:</p><b>${esc(streetAddress(stand.address))}</b><span>${esc(offers(stand))}</span>${food(stand)?`<span class="n-essen">${esc(food(stand))}</span>`:''}`;
+  preview.innerHTML=`<p>So erscheint dein Stand:</p><b>${esc(streetAddress(stand.address))}</b><span>${esc(offers(stand))}</span>${food(stand)?`<span class="n-essen">${esc(food(stand))}</span>`:''}`;
 }
 function nextStep(){if(!stepValid(step))return;pushLayer({view:'reg',step:step+1});renderJoin();scrollTo(0,0);$('#neuMitTitel').focus({preventScroll:true})}
 form.addEventListener('click',event=>{if(event.target.closest('[data-weiter]'))nextStep()});
@@ -394,17 +394,17 @@ function renderJoin(){
   const wizard=view==='reg'&&!form.hidden&&!registrationSubmitted;
   step=wizard?Math.min(3,Math.max(1,layer().step||1)):1;
   stepBoxes.forEach((box,index)=>{box.hidden=index+1!==step});if(wizard&&step===3)renderPreview();
-  $('#neuSchritte').hidden=!wizard;$$('#neuSchritte i').forEach((mark,index)=>mark.classList.toggle('n-an',index<step));
+  $('#neuSchritte').hidden=!wizard;$('#neuSchritte').setAttribute('aria-label',`Schritt ${step} von 3`);$$('#neuSchritte i').forEach((mark,index)=>mark.classList.toggle('n-an',index<step));
   $('#neuMitZurueck').hidden=!view;
   const closed=registrationOpen===false;
-  const [title,text]=view==='reg'?(registrationSubmitted?['Geschafft!','Bitte bewahre deine Bestätigung gut auf.']:wizard?[steps[step-1][0],`Schritt ${step} von 3. ${steps[step-1][1]}`]:['Stand anmelden',closed?'Die reguläre Anmeldung ist geschlossen.':''])
-    :{edit:['Stand ändern','Mit Anmeldenummer und persönlicher Phrase.'],photo:['Standfoto','Heute am Flohmarkttag.'],weg:['Stand abmelden','Mit Anmeldenummer und persönlicher Phrase.'],'':['Mitmachen','Verkaufen im eigenen Hof, kostenlos.']}[view];
+  const [title,text]=view==='reg'?(registrationSubmitted?['Geschafft!','']:wizard?[steps[step-1][0],steps[step-1][1]]:['Stand anmelden',''])
+    :{edit:['Stand ändern',''],photo:['Standfoto',''],weg:['Stand abmelden',''],'':['Mitmachen','']}[view];
   $('#neuMitTitel').textContent=title;$('#neuMitText').textContent=text;$('#neuMitText').hidden=!text;
   const main=registrationSubmitted?'<button type="button" class="n-knopf" data-ansicht-neu="reg">Deine Bestätigung ansehen</button>'
-    :registrationOpen===true?'<button type="button" class="n-knopf" data-ansicht-neu="reg">Stand anmelden</button><p class="n-hinweis">Drei kurze Schritte. Der Ortsverein prüft deine Anmeldung, danach erscheint dein Stand auf der Karte.</p>'
-    :closed?`<div class="n-kasten"><b>Die Anmeldung ist geschlossen</b><p>Mit einem Anmeldecode vom Ortsverein kannst du dich trotzdem noch anmelden.</p><button type="button" class="n-knopf n-hell" data-ansicht-neu="reg">Anmeldecode eingeben</button></div>`
-    :'<div class="n-kasten"><b>Die Anmeldung ist gerade nicht erreichbar</b><p>Bitte prüfe deine Verbindung und versuche es später noch einmal.</p></div>';
-  $('#neuMitStart').innerHTML=main+`<h2 class="n-abschnitt">Schon angemeldet?</h2><div class="n-reihen">${photo&&!photo.hidden?row('foto','Standfoto hochladen','Nur heute am Flohmarkttag','data-ansicht-neu="photo"'):''}${row('stift','Stand ändern','Adresse, Waren oder Verpflegung','data-ansicht-neu="edit"')}${row('x','Stand abmelden','Mit deiner persönlichen Phrase','data-ansicht-neu="weg"')}</div><h2 class="n-abschnitt">Gut zu wissen</h2><div class="n-reihen">${row('info','Regeln und Infos','Was erlaubt ist und was du beachten musst','data-zu="hinweise"')}</div>`;
+    :registrationOpen===true?'<button type="button" class="n-knopf" data-ansicht-neu="reg">Stand anmelden</button>'
+    :closed?`<div class="n-kasten"><b>Die Anmeldung ist geschlossen</b><p>Mit Anmeldecode vom Ortsverein geht es noch.</p><button type="button" class="n-knopf n-hell" data-ansicht-neu="reg">Anmeldecode eingeben</button></div>`
+    :'<div class="n-kasten"><b>Die Anmeldung ist gerade nicht erreichbar</b><p>Bitte später noch einmal versuchen.</p></div>';
+  $('#neuMitStart').innerHTML=main+`<div class="n-reihen">${photo&&!photo.hidden?row('foto','Standfoto hochladen','','data-ansicht-neu="photo"'):''}${row('stift','Stand ändern','','data-ansicht-neu="edit"')}${row('x','Stand abmelden','','data-ansicht-neu="weg"')}${row('info','Regeln und Infos','','data-zu="hinweise"')}</div>`;
   $('#neuMitStart').hidden=Boolean(view);
 }
 $('#neuMitZurueck').addEventListener('click',()=>{if(layer().view)history.back();else renderJoin()});

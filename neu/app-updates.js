@@ -5,7 +5,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   let applyRequested=false,reloading=false,controllerChanged=false,dismissedWorker=null,dismissedActive=false,lastCheckAt=0,checking=false,releaseMismatch=false;
   const reloadApp=()=>{if(!reloading){reloading=true;location.reload()}};
   function showAvailableUpdate(){
-    const waiting=registration?.waiting;
+    const waiting=registration?.active&&registration.waiting;
     updateNav.hidden=!(waiting||controllerChanged||releaseMismatch);
     updateNav.disabled=applyRequested;
     if(applyRequested)return;
