@@ -1,11 +1,11 @@
 (()=>{const $=selector=>document.querySelector(selector);const closeDrawer=()=>{document.querySelector('#closeMenu')?.click()};
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   const banner=$('#appUpdateNotice'),applyButton=$('#applyAppUpdate'),updateNav=$('#openAppUpdate');
-  let registration=null,registeredRelease=null,hadController=Boolean(navigator.serviceWorker.controller);
+  let registration=null,registeredRelease=null,hadController=Boolean(navigator.serviceWorker.controller?.scriptURL.startsWith(new URL('./',location.href).href));
   let applyRequested=false,reloading=false,controllerChanged=false,dismissedWorker=null,dismissedActive=false,lastCheckAt=0,checking=false,releaseMismatch=false;
   const reloadApp=()=>{if(!reloading){reloading=true;location.reload()}};
   function showAvailableUpdate(){
-    const waiting=registration?.waiting;
+    const waiting=registration?.active&&registration.waiting;
     updateNav.hidden=!(waiting||controllerChanged||releaseMismatch);
     updateNav.disabled=applyRequested;
     if(applyRequested)return;

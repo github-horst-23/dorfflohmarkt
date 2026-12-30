@@ -1,9 +1,13 @@
-const CACHE_NAME = 'dorfflohmarkt-v132';
+const CACHE_NAME = 'dorfflohmarkt-v133';
 const APP_FILES = [
   './',
   './index.html',
   './style.css?update-notice=1',
   './app.js?update-notice=1',
+  './neu.css',
+  './neu.js',
+  './neu-vorab.js',
+  './gabarito.woff2',
   './app-updates.js',
   './leaflet.css',
   './leaflet.js',
@@ -71,7 +75,15 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
-  if (url.pathname.endsWith('/supabase-config.js') || url.pathname.endsWith('/geocoding-config.js') || url.pathname.endsWith('/release.json') || url.pathname.endsWith('/sw.js')) return;
+  if (url.pathname.endsWith('/supabase-config.js') || url.pathname.endsWith('/geocoding-config.js')) {
+    if (url.pathname.startsWith(new URL('./', self.location.href).pathname)) event.respondWith(caches.open(CACHE_NAME).then(async cache => {
+      const saved = await cache.match(request);
+      if (!saved) return fetch(request);
+      return Promise.race([fetch(request).then(response => response.ok ? response : saved).catch(() => saved), new Promise(resolve => setTimeout(resolve, 3000, saved))]);
+    }));
+    return;
+  }
+  if (url.pathname.endsWith('/release.json') || url.pathname.endsWith('/sw.js')) return;
 
   if (request.mode === 'navigate') {
     const rootPath = new URL('./', self.location.href).pathname;

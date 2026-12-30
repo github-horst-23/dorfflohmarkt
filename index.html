@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="de" data-app-version="dorfflohmarkt-v132">
+<html lang="de" data-app-version="dorfflohmarkt-v133">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#1749a5" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffe100" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Dorfflohmarkt" />
   <title>Dorfflohmarkt Dudenhofen</title>
@@ -12,65 +12,103 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="style.css?update-notice=1" />
   <link rel="stylesheet" href="leaflet.css" />
+  <link rel="stylesheet" href="neu.css" />
 </head>
-<body class="app-paused">
-  <header class="topbar">
-    <button class="menu-button" id="menuButton" aria-label="Menü öffnen" aria-expanded="false"><span></span><span></span><span></span></button>
-    <a class="brand" href="#karte" aria-label="Dorfflohmarkt Startseite"><img class="brand-logo" src="ovd-logo.png" alt=""><span><strong>DORFFLOHMARKT</strong><small>DUDENHOFEN</small></span></a>
-    <div class="header-actions"><button class="install-button" id="installButton" type="button" hidden>App installieren</button><button class="header-refresh" id="refreshStands" type="button" aria-label="Standdaten aus Supabase aktualisieren" aria-busy="false" title="Standdaten aktualisieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9c-2.52 0-4.93-1-6.74-2.74L3 16M8 16H3v5"/></svg></button></div>
-  </header>
-  <aside id="appUpdateNotice" class="app-update-notice" aria-label="App-Aktualisierung" hidden><div role="status"><strong>Neue App-Version verfügbar</strong><p>Du kannst die neue Version jetzt laden. Nicht gespeicherte Formulareingaben gehen beim Neuladen verloren.</p></div><div class="app-update-actions"><button id="applyAppUpdate" class="primary-button" type="button">Jetzt aktualisieren</button><button id="deferAppUpdate" class="secondary-button" type="button">Später</button></div></aside>
+<body class="app-paused neu" data-seite="start">
+<svg width="0" height="0" class="n-symbols" aria-hidden="true" focusable="false">
+  <symbol id="i-start" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-karte" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></symbol>
+  <symbol id="i-stern" viewBox="0 0 24 24"><path d="m12 3 2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/></symbol>
+  <symbol id="i-mit" viewBox="0 0 24 24"><path d="M4 9V5h16v4M4 9a2.700 2.700 0 0 0 5.300 0 2.700 2.700 0 0 0 5.400 0A2.700 2.700 0 0 0 20 9M5.500 12v8h13v-8M10 20v-5h4v5"/></symbol>
+  <symbol id="i-suche" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-vor" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-zurueck" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-geh" viewBox="0 0 24 24"><circle cx="13" cy="4" r="1.800"/><path d="m9 21 2.500-6L14 17l1 4M11.500 15l1-6-4 2-1 3M12.500 9l2.500 3 3 .5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-ort" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><circle cx="12" cy="12" r="1.500"/><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22"/></symbol>
+  <symbol id="i-ebene" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5"/></symbol>
+  <symbol id="i-stift" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></symbol>
+  <symbol id="i-foto" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/></symbol>
+  <symbol id="i-druck" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></symbol>
+  <symbol id="i-handy" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.500"/><path d="M12 7v7M9 11.500l3 3 3-3"/></symbol>
+  <symbol id="i-neu" viewBox="0 0 24 24"><path d="M20 4v5h-5M20 9a8 8 0 1 0 .3 5"/></symbol>
+  <symbol id="i-schloss" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></symbol>
+  <symbol id="i-sprech" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+  <symbol id="i-post" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-welt" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/></symbol>
+  <symbol id="gesicht" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#ffe100" stroke="#13284f" stroke-width="5"/><path d="M27 41q6-9 14 0M28 62q22 22 45-1" fill="none" stroke="#13284f" stroke-width="6" stroke-linecap="round"/><circle cx="67" cy="38" r="6.500" fill="#13284f"/></symbol>
+</svg>
 
-  <nav class="drawer" id="drawer" aria-hidden="true">
-    <div class="drawer-head"><div class="drawer-brand"><img class="drawer-logo" src="ovd-logo.png" alt="Wappen des Ortsvereins Dudenhofen"><strong>Ortsverein Dudenhofen e.V.</strong></div><button id="closeMenu" aria-label="Menü schließen">×</button></div>
-    <div class="drawer-scroll"><div class="drawer-group" role="group" aria-labelledby="visitorMenuHeading">
-    <p class="eyebrow" id="visitorMenuHeading">BESUCHER</p>
-    <a href="#karte" class="nav-link active" data-page="karte"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3.5 6 5.2-2 6.6 2 5.2-2v14l-5.2 2-6.6-2-5.2 2z"/><path d="M8.7 4v14M15.3 6v14"/></svg></span> Lageplan</a>
-    <a href="#favoriten" class="nav-link" data-page="favoriten"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.6-4.5 6.3-.9Z"/></svg></span> Favoriten <b id="drawerFavCount">0</b></a>
-    
-    </div>
-    <div class="drawer-group" role="group" aria-labelledby="sellerMenuHeading">
-    <p class="eyebrow" id="sellerMenuHeading">VERKÄUFER</p>
-    <a href="#anmeldung" class="nav-link" data-page="anmeldung"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span> An-/Abmeldung</a>
-    <a href="#hinweise" class="nav-link" data-page="hinweise"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg></span> Wichtige Hinweise</a>
-    </div><div class="drawer-group" role="group" aria-labelledby="feedbackMenuHeading"><p class="eyebrow" id="feedbackMenuHeading">RÜCKMELDUNG</p><a href="#nachbefragung" class="nav-link" data-page="nachbefragung"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span> Nachbefragung</a></div>
-    <div class="drawer-group app-update-group" role="group" aria-labelledby="appMenuHeading"><p class="eyebrow" id="appMenuHeading">APP</p><button id="openAppUpdate" class="nav-link app-update-nav" type="button" aria-label="App aktualisieren – neue Version verfügbar" hidden><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 4v5h-5M20 9a8 8 0 1 0 .3 5"/></svg></span>App aktualisieren<span class="app-update-dot" aria-hidden="true"></span></button></div>
-    </div>
-    <a href="#admin" class="nav-link admin-nav-link" data-page="admin"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg></span> Admin <b id="drawerAdminCount" aria-live="polite" hidden></b></a>
-  </nav>
-  <div class="scrim" id="scrim"></div>
+<!-- Bedienelemente der ursprünglichen Fassung, die app.js erwartet. Sie bleiben unsichtbar. -->
+<div class="n-alt" hidden>
+  <button id="menuButton" type="button"></button><div id="drawer"><button id="closeMenu" type="button"></button><a href="#nachbefragung" class="nav-link" data-page="nachbefragung"></a></div><div id="scrim"></div>
+  <button id="filterButton" type="button"></button><button id="mapFullscreen" type="button"></button>
+  <span id="resultCount"></span><div id="favoritesGrid"></div><div id="emptyFavorites"></div>
+</div>
 
-  <aside id="appUnavailable" class="app-unavailable" role="status" hidden><div class="countdown-badge" role="timer" aria-label="Countdown bis zum Dorfflohmarkt am 1. September 2027"><span class="live-dot"></span><span class="countdown-content"><small class="countdown-date-label">NÄCHSTER DORFFLOHMARKT · 01.09.2027</small><strong class="countdown-timer">Countdown wird geladen …</strong></span></div><h1>Der Dorfflohmarkt ist derzeit nicht aktiv</h1><p>Die öffentlichen App-Funktionen sind pausiert. Bei Fragen erreichst du uns unter <a href="mailto:flohmarkt@dudenhofen.org">flohmarkt@dudenhofen.org</a>.</p></aside>
-  <p id="dataFreshnessNotice" class="data-freshness-notice" role="status" hidden>Standdaten konnten nicht aktualisiert werden. Die angezeigten Daten können veraltet sein. Bitte Verbindung prüfen.</p>
-  <main>
-    <section class="page active" id="page-karte">
-      <div class="hero">
-        <div class="hero-copy"><div class="countdown-badge" role="timer" aria-label="Countdown bis zum Dorfflohmarkt am 1. September 2027"><span class="live-dot"></span><span class="countdown-content"><small class="countdown-date-label">NÄCHSTER DORFFLOHMARKT · 01.09.2027</small><strong class="countdown-timer">Countdown wird geladen …</strong></span></div>
-          
-          
-          
-        </div>
-      </div>
-      <div class="content-wrap" id="karte-map">
-        <h1 class="page-title">Lageplan</h1>
-        <div class="map-layout">
-          <div class="map-card" id="mapCard"><div class="map-controls"><div class="map-toolbar"><div class="map-search"><span>⌕</span><input id="searchInput" placeholder="Straße oder Stand suchen" aria-label="Straße oder Stand suchen"><button id="clearSearch" aria-label="Suche löschen">×</button></div><button class="filter-button" id="filterButton" aria-controls="filters" aria-expanded="false">☷ <span>Filter</span></button><button type="button" class="filter-button map-fullscreen-button" id="mapFullscreen" aria-controls="mapCard" aria-expanded="false" aria-label="Karte im Vollbild öffnen">⛶ <span>Vollbild</span></button></div>
-            
-            <div class="filters" id="filters" role="group" aria-label="Stände filtern"><button class="filter-chip selected" data-filter="Alle" aria-pressed="true">Alle Stände</button><button class="filter-chip" data-filter="Kleidung" aria-pressed="false">Kleidung</button><button class="filter-chip" data-filter="Spiele, Musik, Elektronik" aria-pressed="false">Spiele, Musik, Elektronik</button><button class="filter-chip" data-filter="Fahrräder, etc." aria-pressed="false">Fahrräder, etc.</button><button class="filter-chip" data-filter="Sonstiges" aria-pressed="false">Sonstiges</button><div class="filter-features" role="group" aria-label="Zusätzliche Filter"><button class="filter-chip" data-feature="favorites" aria-pressed="false">★ Nur Favoriten</button><button class="filter-chip" data-feature="food" aria-pressed="false">Mit Verpflegung</button></div></div>
-            </div>
-            <div class="map-canvas real-map" id="mapCanvas" aria-label="Karte von 67373 Dudenhofen"></div>
-            <div class="basemap-switch" role="group" aria-label="Kartendarstellung"><button type="button" data-basemap="street" aria-pressed="true" disabled>Straßenkarte</button><button type="button" data-basemap="aerial" aria-pressed="false" disabled>Satellit / Luftbild</button></div><p id="basemapStatus" class="basemap-status" role="status" hidden></p>
-            <p id="mapLocationStatus" class="map-location-status" aria-live="polite" hidden></p>
-            
-            <div class="map-pin-legend" aria-label="Legende der Kartenpins"><span class="map-pin-legend-item"><span class="map-pin-badge map-pin-badge--favorite" aria-hidden="true"><img src="marker-favorite.svg" alt=""></span>Favorit</span><span class="map-pin-legend-item"><span class="map-pin-badge map-pin-badge--food" aria-hidden="true"><img src="marker-food.svg" alt=""></span>Mit Verpflegung</span></div>
-          </div>
-          <aside class="side-panel"><section class="stand-insights" aria-labelledby="standInsightsHeading"><div class="stand-insights-heading"><h3 id="standInsightsHeading">Dein Flohmarkt im Überblick</h3><span>Aktuelle Auswahl</span></div><dl class="stand-insights-metrics" aria-live="polite"><div><dt>Stände in der Auswahl</dt><dd id="standSelectionCount">0</dd></div><div><dt>Mit Verpflegung</dt><dd id="standFoodCount">0</dd></div><div><dt>Deine Favoriten</dt><dd id="standFavoriteSelectionCount">0</dd></div></dl><h4>Das wird angeboten</h4><ul id="standOffers" class="stand-offer-summary"></ul><p id="standOffersNote" class="stand-insights-note">Noch keine Angebote in dieser Auswahl.</p><button id="printMarketGuide" class="secondary-button print-guide-button" type="button">Flohmarktplan drucken</button></section></aside>
-        </div>
-        <section class="nearby"><div class="section-heading compact"><div><p class="eyebrow">ANGEMELDETE STÄNDE</p></div><span id="resultCount">0 Stände</span></div><div class="stand-grid" id="standGrid"></div><p class="empty-inline" id="noStands">Die Stände für 67373 Dudenhofen werden nach der Anmeldung durch den Ortsverein ergänzt.</p></section>
+<nav class="n-tabs" id="neuTabs" aria-label="Hauptnavigation">
+  <a class="n-marke" href="#start" data-page="start" aria-label="Dorfflohmarkt Dudenhofen, Startseite"><img src="ovd-logo.png" alt=""><span>Dorfflohmarkt <small>Dudenhofen</small></span></a>
+  <a class="n-tab" href="#start" data-page="start"><span class="n-ic"><svg class="n-i"><use href="#i-start"/></svg></span>Start</a>
+  <a class="n-tab" href="#karte" data-page="karte"><span class="n-ic"><svg class="n-i"><use href="#i-karte"/></svg></span>Karte</a>
+  <a class="n-tab" href="#favoriten" data-page="favoriten"><span class="n-ic"><svg class="n-i"><use href="#i-stern"/></svg></span>Merkliste<b class="n-zahl" id="drawerFavCount">0</b></a>
+  <a class="n-tab" href="#anmeldung" data-page="anmeldung"><span class="n-ic"><svg class="n-i"><use href="#i-mit"/></svg></span>Mitmachen</a>
+  <a class="n-tab n-nur-breit" href="#hinweise" data-page="hinweise"><span class="n-ic"><svg class="n-i"><use href="#i-info"/></svg></span>Infos</a>
+  <a class="n-tab" id="neuAdminTab" href="#admin" data-page="admin" hidden><span class="n-ic"><svg class="n-i"><use href="#i-schloss"/></svg></span>Admin<b class="n-zahl" hidden></b></a>
+</nav>
+
+<aside id="appUpdateNotice" class="app-update-notice" aria-label="App-Aktualisierung" hidden><div role="status"><strong>Neue App-Version verfügbar</strong><p>Du kannst die neue Version jetzt laden. Nicht gespeicherte Formulareingaben gehen beim Neuladen verloren.</p></div><div class="app-update-actions"><button id="applyAppUpdate" class="primary-button" type="button">Jetzt aktualisieren</button><button id="deferAppUpdate" class="secondary-button" type="button">Später</button></div></aside>
+
+<div class="n-laden" id="neuLaden" role="status"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#gesicht"/></svg><span>Dorfflohmarkt wird geladen …</span></div>
+<aside id="appUnavailable" class="app-unavailable" role="status" hidden><div class="countdown-badge" role="timer" aria-label="Countdown bis zum Dorfflohmarkt am 1. September 2027"><span class="live-dot"></span><span class="countdown-content"><small class="countdown-date-label">NÄCHSTER DORFFLOHMARKT · 01.09.2027</small><strong class="countdown-timer">Countdown wird geladen …</strong></span></div><h1>Der Dorfflohmarkt ist derzeit nicht aktiv</h1><p>Die öffentlichen App-Funktionen sind pausiert. Bei Fragen erreichst du uns unter <a href="mailto:flohmarkt@dudenhofen.org">flohmarkt@dudenhofen.org</a>.</p></aside>
+<p id="dataFreshnessNotice" class="data-freshness-notice" role="status" hidden>Standdaten konnten nicht aktualisiert werden. Die angezeigten Daten können veraltet sein. Bitte Verbindung prüfen.</p>
+<main>
+  <section class="page active n-start" id="page-start"><div id="neuStart"></div></section>
+
+  <section class="page n-karte" id="page-karte">
+    <h1 class="n-unsichtbar">Karte der Stände</h1>
+    <div class="map-card" id="mapCard">
+      <div class="map-canvas real-map" id="mapCanvas" aria-label="Karte von 67373 Dudenhofen"></div>
+      <div class="basemap-switch" role="group" aria-label="Kartendarstellung" id="neuEbenen" hidden><button type="button" data-basemap="street" aria-pressed="true" disabled>Straßenkarte</button><button type="button" data-basemap="aerial" aria-pressed="false" disabled>Luftbild</button></div>
+      <div class="n-knoepfe"><button type="button" id="neuEbenenKnopf" aria-label="Kartendarstellung wählen" aria-expanded="false" aria-controls="neuEbenen"><svg class="n-i"><use href="#i-ebene"/></svg></button><button type="button" id="neuStandort" aria-label="Meinen Standort zeigen"><svg class="n-i"><use href="#i-ort"/></svg></button></div>
+    </div>
+    <div class="n-oben" id="neuOben">
+      <div class="n-suche"><svg class="n-i" aria-hidden="true"><use href="#i-suche"/></svg><input id="searchInput" type="search" enterkeyhint="search" autocomplete="off" placeholder="Was suchst du?" aria-label="Ware oder Straße suchen"><button id="clearSearch" type="button" aria-label="Suche löschen"><svg class="n-i"><use href="#i-x"/></svg></button></div>
+      <div class="n-chips" id="filters" role="group" aria-label="Stände filtern"><button type="button" class="filter-chip selected" data-filter="Alle" aria-pressed="true">Alle</button><button type="button" class="filter-chip" data-feature="kids" aria-pressed="false">Für Kinder</button><button type="button" class="filter-chip" data-feature="food" aria-pressed="false">Essen &amp; Trinken</button><button type="button" class="filter-chip" data-feature="favorites" aria-pressed="false">Gemerkt</button><button type="button" class="filter-chip" data-filter="Kleidung" aria-pressed="false">Kleidung</button><button type="button" class="filter-chip" data-filter="Spiele, Musik, Elektronik" aria-pressed="false">Spiele, Musik, Elektronik</button><button type="button" class="filter-chip" data-filter="Fahrräder, etc." aria-pressed="false">Fahrräder</button><button type="button" class="filter-chip" data-filter="Sonstiges" aria-pressed="false">Haus, Garten, Sonstiges</button></div>
+      <button type="button" class="n-pille" id="neuTourEnde" hidden>Rundweg ausblenden</button>
+      <p id="basemapStatus" class="basemap-status n-pille" role="status" hidden></p>
+      <p id="mapLocationStatus" class="map-location-status n-pille" aria-live="polite" hidden></p>
+    </div>
+    <section class="n-blatt" id="neuBlatt" aria-label="Standliste">
+      <button type="button" class="n-griff" id="neuGriff" aria-expanded="false" aria-controls="neuListe"><b id="neuAnzahl">Stände</b><small id="neuSortierung"></small></button>
+      <div class="n-liste" id="neuListe">
+        <div class="stand-grid" id="standGrid"></div>
+        <p class="empty-inline" id="noStands" hidden></p>
+        <section class="stand-insights" aria-labelledby="standInsightsHeading"><h2 id="standInsightsHeading">Diese Auswahl im Überblick</h2><dl class="stand-insights-metrics"><div><dt>Stände</dt><dd id="standSelectionCount">0</dd></div><div><dt>Mit Verpflegung</dt><dd id="standFoodCount">0</dd></div><div><dt>Gemerkt</dt><dd id="standFavoriteSelectionCount">0</dd></div></dl><h3>Das wird angeboten</h3><ul id="standOffers" class="stand-offer-summary"></ul><p id="standOffersNote" class="stand-insights-note"></p></section>
       </div>
     </section>
+    <section class="n-detail" id="neuDetail" aria-label="Stand" tabindex="-1" hidden></section>
+  </section>
 
-    <section class="page" id="page-anmeldung"><div class="form-shell"><h1 class="page-title">An- / Abmeldung</h1><details id="registrationPanel" class="admin-manual-entry registration-panel"><summary>Meinen Stand anmelden</summary><p id="registrationAvailability" class="registration-availability" role="status">Die Anmeldung wird geladen …</p><form id="lateTokenForm" class="late-token-form" hidden><h2>Nachträglich anmelden</h2><p>Du hast einen persönlichen Anmeldecode vom Ortsverein erhalten? Gib ihn hier ein. Für eine nachträgliche Anmeldung wende dich an flohmarkt@dudenhofen.org.</p><label for="lateTokenInput">Dein Anmeldecode<input id="lateTokenInput" name="lateToken" required maxlength="68" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. OVD-A7B3K9M2"></label><button class="primary-button" type="submit">Anmeldecode verwenden</button><p id="lateTokenMessage" class="admin-message" role="status"></p></form><form id="registrationForm" hidden><div class="form-row"><label><span class="field-label">Vorname <small class="required-note">Pflichtfeld</small></span><input required name="firstName" placeholder="z. B. Anna"></label><label><span class="field-label">Nachname <small class="required-note">Pflichtfeld</small></span><input required name="lastName" placeholder="z. B. Müller"></label></div><label><span class="field-label">E-Mail-Adresse <small class="required-note">Pflichtfeld</small></span><input required type="email" name="email" placeholder="anna@beispiel.de"></label><div class="form-row address-row"><label><span class="field-label">Straße und Hausnummer <small class="required-note">Pflichtfeld</small></span><input id="streetAddress" required name="address" autocomplete="street-address" placeholder="z. B. Musterstraße 12"></label><label>Postleitzahl und Ort<input value="67373 Dudenhofen" readonly aria-readonly="true" class="fixed-location"></label></div><label class="category-title"><span class="field-label">Was gibt es bei dir? <small class="required-note">Pflichtfeld</small></span><span class="input-hint">Wähle mindestens eine Kategorie</span></label>
+  <section class="page" id="page-favoriten">
+    <header class="n-kopf"><h1>Merkliste</h1><p id="favoritesSummary">0 Stände</p></header>
+    <div class="n-inhalt">
+      <div id="neuMerkVoll">
+        <p id="routePlannerMessage" class="n-hinweis" role="status"></p>
+        <div class="n-zwei"><button id="planFavoritesRoute" class="n-knopf route-button" type="button" disabled>Route planen</button><button id="neuTourKarte" class="n-knopf n-hell" type="button">Auf der Karte</button></div>
+        <section id="favoriteRouteResult" class="n-route" aria-label="Berechnete Fußroute" hidden></section>
+        <ol class="n-tour" id="neuTour"></ol>
+      </div>
+      <div class="n-leer" id="neuMerkLeer"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#gesicht"/></svg><h2>Noch nichts gemerkt</h2><p>Tippe bei einem Stand auf den Stern. Hier entsteht daraus dein Rundweg.</p><button class="n-knopf" type="button" data-page="karte">Stände ansehen</button></div>
+    </div>
+  </section>
+
+  <section class="page n-mit" id="page-anmeldung" data-ansicht="">
+    <header class="n-kopf"><button type="button" class="n-zurueck" id="neuMitZurueck" hidden><svg class="n-i"><use href="#i-zurueck"/></svg><span>Zurück</span></button><h1 id="neuMitTitel" tabindex="-1">Mitmachen</h1><p id="neuMitText"></p><div class="n-schritte" id="neuSchritte" role="img" hidden><i></i><i></i><i></i></div></header>
+    <div class="n-inhalt">
+      <div id="neuMitStart"></div>
+      <div class="form-shell">
+        <details id="registrationPanel" class="admin-manual-entry registration-panel"><summary>Meinen Stand anmelden</summary><p id="registrationAvailability" class="registration-availability" role="status">Die Anmeldung wird geladen …</p><form id="lateTokenForm" class="late-token-form" hidden><h2>Nachträglich anmelden</h2><p>Du hast einen persönlichen Anmeldecode vom Ortsverein erhalten? Gib ihn hier ein. Für eine nachträgliche Anmeldung wende dich an flohmarkt@dudenhofen.org.</p><label for="lateTokenInput">Dein Anmeldecode<input id="lateTokenInput" name="lateToken" required maxlength="68" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. OVD-A7B3K9M2"></label><button class="primary-button" type="submit">Anmeldecode verwenden</button><p id="lateTokenMessage" class="admin-message" role="status"></p></form><form id="registrationForm" hidden><div class="form-row"><label><span class="field-label">Vorname <small class="required-note">Pflichtfeld</small></span><input required name="firstName" placeholder="z. B. Anna"></label><label><span class="field-label">Nachname <small class="required-note">Pflichtfeld</small></span><input required name="lastName" placeholder="z. B. Müller"></label></div><label><span class="field-label">E-Mail-Adresse <small class="required-note">Pflichtfeld</small></span><input required type="email" name="email" placeholder="anna@beispiel.de"></label><div class="form-row address-row"><label><span class="field-label">Straße und Hausnummer <small class="required-note">Pflichtfeld</small></span><input id="streetAddress" required name="address" autocomplete="street-address" placeholder="z. B. Musterstraße 12"></label><label>Postleitzahl und Ort<input value="67373 Dudenhofen" readonly aria-readonly="true" class="fixed-location"></label></div><label class="category-title"><span class="field-label">Was gibt es bei dir? <small class="required-note">Pflichtfeld</small></span><span class="input-hint">Wähle mindestens eine Kategorie</span></label>
     <details class="category-group"><summary>Kleidung</summary><div class="category-options">
       <label><input type="checkbox" name="category" value="Kleidung (Damen)"><span>Kleidung (Damen)</span></label>
       <label><input type="checkbox" name="category" value="Kleidung (Herren)"><span>Kleidung (Herren)</span></label>
@@ -102,17 +140,18 @@
     </div></details>
     <fieldset class="food-fieldset"><legend>Verpflegung anbieten? <small class="required-note">Pflichtfeld</small></legend><div class="food-options"><label><input required type="radio" name="foodAvailable" value="Ja"><span>Ja</span></label><label><input required type="radio" name="foodAvailable" value="Nein"><span>Nein</span></label></div><label class="food-details" id="foodDetails" hidden><span class="field-label">Welche Verpflegung bietest du an? <small class="required-note">Pflichtfeld</small></span><input type="text" name="foodDescription" id="foodDescription" maxlength="120" placeholder="z. B. Kaffee und Kuchen" disabled></label></fieldset>
     <label class="consent rules-confirmation"><input required type="checkbox" name="rulesAcknowledged"><span>Ich habe die <a href="#hinweise" data-page="hinweise">wichtigen Hinweise</a> gelesen und werde sie einhalten. <small class="required-note">Pflichtfeld</small></span></label>
-    <label class="consent"><input required type="checkbox" name="consent"><span>Ich stimme zu, dass meine Angaben zur Organisation des Dorfflohmarkts vom Ortsverein Dudenhofen e.V. verarbeitet und technisch in Supabase gespeichert werden. <small class="required-note">Pflichtfeld</small></span></label><button class="primary-button submit-button" type="submit">Anmeldung absenden <span>→</span></button><p class="privacy-note">Deine Anmeldung wird dem Ortsverein zur Prüfung vorgelegt. Erst nach der Freigabe erscheinen die Standdaten in der App.</p></form></details></div></section>
-
-    <section class="page" id="page-favoriten"><div class="content-wrap favorites-content"><h1 class="page-title">Favoriten</h1><div class="route-planner"><div class="route-planner-copy"><strong>Route zu deinen Favoriten</strong><p id="routePlannerMessage" role="status">Speichere Stände, um eine Route zu planen.</p></div><span id="favoritesSummary" class="favorites-summary-count">0 Stände</span><button id="planFavoritesRoute" class="primary-button route-button" type="button" disabled>Route planen</button></div><section id="favoriteRouteResult" class="favorite-route-result" aria-label="Berechnete Favoritenroute" hidden></section><div class="stand-grid" id="favoritesGrid"></div><div class="empty-state" id="emptyFavorites"><span>☆</span><h3>Noch nichts vorgemerkt.</h3><p>Entdecke die Stände und tippe auf den Stern, um sie hier zu sammeln.</p><button class="secondary-button" data-page="karte">Stände entdecken <span>→</span></button></div></div></section>
-
+    <label class="consent"><input required type="checkbox" name="consent"><span>Ich stimme zu, dass der Ortsverein Dudenhofen e.V. meine Angaben zur Organisation des Dorfflohmarkts speichert und verarbeitet. Nach dem Dorfflohmarkt werden sie wieder gelöscht. <small class="required-note">Pflichtfeld</small></span></label><button class="primary-button submit-button" type="submit">Anmeldung absenden <span>→</span></button><p class="privacy-note">Deine Anmeldung wird dem Ortsverein zur Prüfung vorgelegt. Erst nach der Freigabe erscheinen die Standdaten in der App.</p></form></details>
+      </div>
+    </div>
+  </section>
 
 <section class="page" id="page-nachbefragung">
+      <header class="n-kopf"><h1>Nachbefragung</h1></header>
       <div class="form-shell survey-shell">
-        <h1 class="page-title">Nachbefragung</h1>
+        
         <p id="surveyAvailability" class="admin-message" role="status" hidden></p>
         <form id="surveyForm">
-          <p>Hilf uns, den nächsten Dorfflohmarkt zu verbessern. Die Antworten sind anonym; Name und E-Mail-Adresse werden nicht abgefragt.</p>
+          <p>Anonym, ohne Name und E-Mail-Adresse.</p>
           <label>Ich war dabei als <small class="required-note">Pflichtfeld</small><select name="role" required><option value="">Bitte auswählen</option><option>Besucher</option><option>Anbieter</option></select></label>
           <fieldset>
             <legend>Wie war dein Flohmarkterlebnis im Gesamten (Organisation, Durchführung, Werbung)? <small class="required-note">Pflichtfeld</small></legend>
@@ -150,11 +189,12 @@
         </form>
       </div>
     </section>
-    <section class="page" id="page-hinweise">
-      
-      <div class="content-wrap notice-content">
-        <h1 class="page-title">Wichtige Hinweise</h1>
-        <details class="notice-section"><summary>Verkauf und Standorte</summary><div class="notice-body"><ul>
+
+  <section class="page" id="page-hinweise">
+    <header class="n-kopf"><h1>Regeln und Infos</h1></header>
+    <div class="n-inhalt notice-content">
+      <h2 class="n-abschnitt">Hinweise</h2>
+      <details class="notice-section"><summary>Verkauf und Standorte</summary><div class="notice-body"><ul>
           <li>Der Verkauf findet auf privatem Grund in den Höfen der angemeldeten Häuser statt. Dort verkaufen die Anwohner:innen private, gebrauchte Sachen.</li>
           <li>Bevor ein Haus einen Stand anmeldet, muss die Eigentümerin oder der Eigentümer die Genehmigung erteilt haben.</li>
           <li>Gewerblicher Verkauf von Neuware ist nicht erlaubt.</li>
@@ -184,11 +224,25 @@
           <li>Alle Teilnehmenden handeln vollständig auf eigene Rechnung, Haftung und Verantwortung.</li>
           <li>Sorgt eigenverantwortlich dafür, dass sich im Trubel des Flohmarkts niemand unberechtigt Zugang zu eurem Haus verschafft.</li>
         </ul></div></details>
-        <details class="notice-section"><summary>Datenschutz</summary><div class="notice-body" id="privacyText"><p>Verantwortlich ist der Ortsverein Dudenhofen e.V., Carl-Zimmermann-Str. 25, 67373 Dudenhofen, <a href="mailto:vorstand@dudenhofen.org">vorstand@dudenhofen.org</a>. An diese Adresse kannst du dich auch wenden, wenn du Auskunft über deine Daten, ihre Berichtigung oder Löschung wünschst oder eine Einwilligung widerrufen möchtest. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p><p>Die App wird über GitHub Pages bereitgestellt. Beim Aufruf erhält GitHub technische Verbindungsdaten wie deine IP-Adresse; siehe <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Datenschutz bei GitHub</a>. Standdaten und Einstellungen lädt die App von Supabase, dabei fallen dort ebenfalls technische Verbindungsdaten an. Schriften und Programmbibliotheken sind Teil der App und werden nicht von anderen Anbietern geladen.</p><p>Auf deinem Gerät speichert die App deine Favoriten sowie die zuletzt geladene öffentliche Standliste mit den Veranstaltungseinstellungen. Die Standliste wird ohne Internet höchstens 48 Stunden lang angezeigt. Du kannst diese Daten jederzeit über die Browsereinstellungen löschen.</p><p>Mit Absenden des Formulars erklärt ihr euch damit einverstanden, dass der OVD eure personenbezogenen Daten für die Durchführung des Dorfflohmarkts verarbeitet. Die Anmeldedaten werden technisch in einer Supabase-Datenbank gespeichert. Erst nach Prüfung werden Adresse und Verkaufsangaben in der öffentlichen Standliste angezeigt. Vor- und Nachnamen sowie E-Mail-Adressen bleiben privat und erscheinen dort nicht. Deine persönliche Abmeldephrase wird nur als Hash gespeichert. Abmeldeanfragen werden vom Organisationsteam geprüft; die internen Anmeldedaten werden dadurch nicht automatisch gelöscht. Freigeschaltete Admins können Anmeldedaten für die Organisation als vertrauliche Excel-Datei exportieren. Die freiwillige Nachbefragung speichert Rolle, Schulnote, Veranstaltungswünsche, Angaben zur bisherigen und künftigen Teilnahme sowie freiwillige Freitexte ohne Namen oder E-Mail-Adresse. Beim Erzeugen des druckbaren Flohmarktplans lädt der Browser einen QR-Code von api.qrserver.com; der QR-Inhalt ist ausschließlich die öffentliche App-Adresse.</p><p>Wenn die automatische Adresszuordnung aktiviert ist, werden veröffentlichte Standadressen zur Ermittlung der Kartenposition an HERE übermittelt. Namen und E-Mail-Adressen werden dabei nicht übertragen. Gültige Positionen werden vor Ablauf von 30 Tagen erneuert. Die Straßenkarte lädt Kartenbilder von OpenStreetMap; die Ansicht „Satellit / Luftbild“ lädt amtliche Luftbilder beim LVermGeo Rheinland-Pfalz. Dabei erhält der jeweilige Kartendienst technische Verbindungsdaten und den angefragten Kartenausschnitt. Weitere Informationen: <a href="https://legal.here.com/en-gb/privacy" target="_blank" rel="noreferrer">Datenschutz bei HERE</a>.</p><p>Standbetreiber können am Veranstaltungstag freiwillig ein Foto ihres Standes einreichen. Nach Prüfung durch das Organisationsteam ist es öffentlich in den Standdetails und über den Kartenpin abrufbar. Die Bilder werden in Supabase gespeichert, ohne die Standort-Metadaten des Originals zu übernehmen, und ab dem Folgetag des Flohmarkts, 0 Uhr, nicht mehr angezeigt und anschließend automatisch gelöscht. Bereits heruntergeladene Kopien lassen sich nicht zurückrufen. Bitte keine erkennbaren Personen fotografieren.</p><p>Erst beim Klick auf „Route planen“ wird der aktuelle Gerätestandort mit deiner Erlaubnis abgefragt. Standort und Positionen der favorisierten Stände werden zur Berechnung der Fußwege an routing.openstreetmap.de (FOSSGIS) übertragen. Der Dienst protokolliert Routenanfragen; siehe <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener noreferrer">Datenschutz und Nutzungsbedingungen</a>. Die App speichert den Gerätestandort nicht dauerhaft und überträgt ihn nicht an Supabase. Beim Öffnen der Navigationslinks erhält Google Maps die jeweiligen Routenpunkte.</p></div></details>
+        <details class="notice-section"><summary>Datenschutz</summary><div class="notice-body" id="privacyText"><p>Verantwortlich ist der Ortsverein Dudenhofen e.V., Carl-Zimmermann-Str. 25, 67373 Dudenhofen, <a href="mailto:vorstand@dudenhofen.org">vorstand@dudenhofen.org</a>. An diese Adresse kannst du dich auch wenden, wenn du Auskunft über deine Daten, ihre Berichtigung oder Löschung wünschst oder eine Einwilligung widerrufen möchtest. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p><p>Die App wird über GitHub Pages bereitgestellt. Beim Aufruf erhält GitHub technische Verbindungsdaten wie deine IP-Adresse; siehe <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Datenschutz bei GitHub</a>. Standdaten und Einstellungen lädt die App von Supabase, dabei fallen dort ebenfalls technische Verbindungsdaten an. Schriften und Programmbibliotheken sind Teil der App und werden nicht von anderen Anbietern geladen.</p><p>Auf deinem Gerät speichert die App deine Merkliste, die von dir abgehakten Stände sowie die zuletzt geladene öffentliche Standliste mit den Veranstaltungseinstellungen. Die Standliste wird ohne Internet höchstens 48 Stunden lang angezeigt. Du kannst diese Daten jederzeit über die Browsereinstellungen löschen.</p><p>Mit Absenden des Formulars erklärt ihr euch damit einverstanden, dass der OVD eure personenbezogenen Daten für die Durchführung des Dorfflohmarkts verarbeitet. Die Anmeldedaten werden technisch in einer Supabase-Datenbank gespeichert. Erst nach Prüfung werden Adresse und Verkaufsangaben in der öffentlichen Standliste angezeigt. Vor- und Nachnamen sowie E-Mail-Adressen bleiben privat und erscheinen dort nicht. Deine persönliche Abmeldephrase wird nur als Hash gespeichert. Abmeldeanfragen werden vom Organisationsteam geprüft; die internen Anmeldedaten werden dadurch nicht automatisch gelöscht. Nach dem Dorfflohmarkt löscht das Organisationsteam alle Anmeldedaten einschließlich Namen und E-Mail-Adressen sowie daraus erstellte Exportdateien. Freigeschaltete Admins können Anmeldedaten für die Organisation als vertrauliche Excel-Datei exportieren. Die freiwillige Nachbefragung speichert Rolle, Schulnote, Veranstaltungswünsche, Angaben zur bisherigen und künftigen Teilnahme sowie freiwillige Freitexte ohne Namen oder E-Mail-Adresse. Beim Erzeugen des druckbaren Flohmarktplans lädt der Browser einen QR-Code von api.qrserver.com; der QR-Inhalt ist ausschließlich die öffentliche App-Adresse.</p><p>Wenn die automatische Adresszuordnung aktiviert ist, werden veröffentlichte Standadressen zur Ermittlung der Kartenposition an HERE übermittelt. Namen und E-Mail-Adressen werden dabei nicht übertragen. Gültige Positionen werden vor Ablauf von 30 Tagen erneuert. Die Straßenkarte lädt Kartenbilder von OpenStreetMap; die Ansicht „Satellit / Luftbild“ lädt amtliche Luftbilder beim LVermGeo Rheinland-Pfalz. Dabei erhält der jeweilige Kartendienst technische Verbindungsdaten und den angefragten Kartenausschnitt. Weitere Informationen: <a href="https://legal.here.com/en-gb/privacy" target="_blank" rel="noreferrer">Datenschutz bei HERE</a>.</p><p>Standbetreiber können am Veranstaltungstag freiwillig ein Foto ihres Standes einreichen. Nach Prüfung durch das Organisationsteam ist es öffentlich in den Standdetails und über den Kartenpin abrufbar. Die Bilder werden in Supabase gespeichert, ohne die Standort-Metadaten des Originals zu übernehmen, und ab dem Folgetag des Flohmarkts, 0 Uhr, nicht mehr angezeigt und anschließend automatisch gelöscht. Bereits heruntergeladene Kopien lassen sich nicht zurückrufen. Bitte keine erkennbaren Personen fotografieren.</p><p>Erst beim Klick auf „Route planen“ oder auf den Standortknopf der Karte wird der aktuelle Gerätestandort mit deiner Erlaubnis abgefragt. Der Standortknopf zeigt und sortiert nur auf deinem Gerät. Bei „Route planen“ werden Standort und Positionen der gemerkten Stände zur Berechnung der Fußwege an routing.openstreetmap.de (FOSSGIS) übertragen. Der Dienst protokolliert Routenanfragen; siehe <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener noreferrer">Datenschutz und Nutzungsbedingungen</a>. Die App speichert den Gerätestandort nicht dauerhaft und überträgt ihn nicht an Supabase. Beim Öffnen der Navigationslinks erhält Google Maps die jeweiligen Routenpunkte.</p></div></details>
+      
+      <h2 class="n-abschnitt">App</h2>
+      <div class="n-reihen">
+        <button type="button" id="installButton" class="n-reihe" hidden><svg class="n-i"><use href="#i-handy"/></svg><span>App installieren</span></button>
+        <button type="button" id="openAppUpdate" class="n-reihe" hidden><svg class="n-i"><use href="#i-neu"/></svg><span>App aktualisieren</span></button>
+        <button type="button" id="refreshStands" class="n-reihe" aria-busy="false"><svg class="n-i"><use href="#i-neu"/></svg><span>Standdaten aktualisieren</span></button>
+        <button type="button" id="printMarketGuide" class="n-reihe"><svg class="n-i"><use href="#i-druck"/></svg><span>Flohmarktplan drucken</span></button>
       </div>
-    </section>
+      <h2 class="n-abschnitt">Ortsverein</h2>
+      <div class="n-reihen">
+        <a class="n-reihe" href="mailto:flohmarkt@dudenhofen.org"><svg class="n-i"><use href="#i-post"/></svg><span>E-Mail an den Ortsverein</span></a>
+        <a class="n-reihe" href="https://www.dudenhofen.org/" id="organizerHomepage" target="_blank" rel="noopener noreferrer"><svg class="n-i"><use href="#i-welt"/></svg><span>Homepage des Ortsvereins</span></a>
+        <a class="n-reihe" href="#admin" data-page="admin"><svg class="n-i"><use href="#i-schloss"/></svg><span>Admin</span><b class="n-zahl" id="drawerAdminCount" aria-live="polite" hidden></b></a>
+      </div>
+    </div>
+  </section>
 
-    <section class="page" id="page-admin">
+<section class="page" id="page-admin">
       
       <div class="content-wrap admin-content">
         <h1 class="page-title">Admin</h1>
@@ -196,9 +250,8 @@
         <div id="adminDashboard" class="admin-panel" hidden><div class="admin-toolbar admin-dashboard-header"><div><p class="eyebrow">ANMELDUNGEN</p><h2>Prüfung &amp; Freigabe</h2></div><button id="adminLogout" class="secondary-button" type="button">Abmelden</button></div><section class="admin-registration-settings" aria-labelledby="appActivityHeading"><div class="registration-setting-row"><div><h3 id="appActivityHeading">App aktiv</h3><p>Öffentliche Funktionen nach Ende des Flohmarkts pausieren. Daten bleiben gespeichert.</p></div><button id="appActivityToggle" class="registration-switch" type="button" role="switch" aria-checked="false" aria-label="App aktiv" disabled><span aria-hidden="true"></span></button></div><p id="appActivityStatus" class="admin-message" role="status"></p></section><section class="admin-registration-settings" aria-labelledby="registrationSettingsHeading"><div class="registration-setting-row"><div><h3 id="registrationSettingsHeading">Neue Anmeldungen annehmen</h3><p>Gilt für das öffentliche Anmeldeformular.</p></div><button id="registrationToggle" class="registration-switch" type="button" role="switch" aria-checked="false" aria-label="Neue Anmeldungen annehmen" aria-describedby="registrationSettingsStatus" disabled><span aria-hidden="true"></span></button></div><p id="registrationSettingsStatus" class="admin-message" role="status">Einstellung wird geladen …</p></section><details class="admin-manual-entry admin-stand-management" id="adminStandManagement"><summary>Anmeldungen und Stände <span id="standManagementCount" class="admin-count-badge">–</span></summary><div class="admin-stand-management-content"><details class="admin-manual-entry" id="pendingRegistrationsPanel"><summary>Offene Anmeldungen <span id="pendingRegistrationsCount" class="admin-count-badge" aria-label="Offene Anmeldungen">–</span></summary><div class="admin-list-controls"><input id="pendingSearch" type="search" placeholder="Name, Adresse oder Angebot suchen" aria-label="Offene Anmeldungen durchsuchen"><label><input id="selectAllPending" type="checkbox"> Alle sichtbaren auswählen</label><button id="approveAllPending" class="primary-button" type="button" disabled>Ausgewählte freigeben</button></div><p id="bulkApprovalStatus" class="admin-message" role="status"></p><p id="adminMessage" class="admin-message" aria-live="polite"></p><div id="adminApplications" class="admin-applications"></div></details><details class="admin-manual-entry"><summary>Offene Abmeldungen <span id="withdrawalCount" class="admin-count-badge" aria-label="Offene Abmeldungen">–</span></summary><div id="withdrawalRequests"></div></details><details class="admin-manual-entry" id="standPhotoAdminPanel"><summary>Offene Standfotos <span id="standPhotoCount" class="admin-count-badge">0</span></summary><p>Fotos und Ersatzfotos benötigen deine Freigabe. Ein bisheriges Foto bleibt bis zur Freigabe des Ersatzes veröffentlicht.</p><button id="reloadStandPhotos" class="secondary-button" type="button">Fotos neu laden</button><div id="adminStandPhotos"></div></details><details class="admin-manual-entry" id="standEditAdminPanel"><summary>Offene Standänderungen <span id="standEditCount" class="admin-count-badge">0</span></summary><p>Jede Anpassung wird erst nach Freigabe veröffentlicht. Vergleiche die bisherigen mit den beantragten Angaben.</p><div id="standEditRequests"></div></details><details class="admin-manual-entry" id="lateTokenAdmin"><summary>Nachzügler-Tokens</summary><p>Ein Token erlaubt bei geschlossener Anmeldung genau eine neue Anmeldung. Er wird erst beim erfolgreichen Absenden verbraucht.</p><div class="late-token-admin-actions"><button id="createLateToken" class="primary-button" type="button" disabled>Einmaligen Token erzeugen</button><p id="lateTokenAdminStatus" class="admin-message" role="status"></p></div><div id="lateTokenOutput" class="late-token-output" hidden><label for="generatedLateToken">Token zum Weitergeben<input id="generatedLateToken" readonly autocomplete="off" spellcheck="false"></label><button id="copyLateToken" class="secondary-button" type="button">Token kopieren</button><p>Jetzt kopieren und an eine Person weitergeben. Der Token wird nur hier angezeigt und bleibt bis zur Verwendung gültig. Er kann nur bei geschlossener Anmeldung eingelöst werden.</p></div></details><details class="admin-manual-entry"><summary>Stand manuell hinzufügen</summary><p>Nach dem Speichern erscheint der Stand direkt auf der Karte.</p><div id="adminManualFormHost"></div></details><details class="admin-manual-entry admin-manage-entry"><summary>Veröffentlichte Stände bearbeiten oder löschen</summary><p>Änderungen erscheinen direkt auf der Karte.</p><div class="admin-list-controls"><input id="publishedSearch" type="search" placeholder="Adresse oder Angebot suchen" aria-label="Veröffentlichte Stände durchsuchen"><select id="publishedArea" aria-label="Gebiet filtern"><option value="all">Nord und Süd</option><option value="north">Dudenhofen Nord</option><option value="south">Dudenhofen Süd</option></select><label><input id="selectAllPublished" type="checkbox"> Alle sichtbaren auswählen</label><button id="deleteSelectedPublished" class="primary-button danger-button" type="button" disabled>Ausgewählte in Papierkorb</button></div><p id="adminManageMessage" aria-live="polite"></p><div id="adminPublishedStands" class="admin-applications"></div></details></div></details><details class="admin-manual-entry"><summary>Termin des Dorfflohmarkts ändern</summary><form id="eventDateForm" class="event-date-form"><label for="eventDateInput">Neuer Veranstaltungstermin</label><div><input id="eventDateInput" name="eventDate" type="date" required><button class="primary-button" type="submit">Termin speichern</button></div><p>Das Datum wird an allen sichtbaren Countdown-Stellen aktualisiert.</p><p id="eventDateMessage" aria-live="polite"></p></form><div class="registration-setting-row countdown-visibility-setting"><div><h3 id="countdownVisibilityHeading">Countdown anzeigen</h3><p>Blendet den Countdown an allen öffentlichen Stellen ein oder aus.</p></div><button id="countdownVisibilityToggle" class="registration-switch" type="button" role="switch" aria-checked="true" aria-label="Countdown überall anzeigen" aria-describedby="countdownVisibilityStatus" disabled><span aria-hidden="true"></span></button></div><p id="countdownVisibilityStatus" class="admin-message" role="status">Einstellung wird geladen …</p></details><details class="admin-manual-entry" id="adminExportPanel"><summary>Drucken und exportieren</summary><div class="admin-actions"><button id="printPublicStandList" class="primary-button" type="button">Papierfreundliche Standliste</button><button id="printAdminMarketGuide" class="primary-button" type="button">Flohmarktplan mit QR-Code</button><button id="exportStands" class="primary-button" type="button">Standdaten für Excel exportieren (vertraulich)</button></div><p id="exportStatus" role="status"></p></details><details class="admin-manual-entry admin-data-maintenance" id="adminDataMaintenance"><summary>Prüfung und Datenpflege <span id="dataMaintenanceCount" class="admin-count-badge">–</span></summary><div class="admin-data-maintenance-content" id="adminDataMaintenanceContent"><details class="admin-manual-entry"><summary>Automatische Qualitätsprüfung <span id="qualityIssueCount" class="admin-count-badge">0</span></summary><p>Prüft veröffentlichte Stände auf mögliche Dubletten, fehlende Positionen und unvollständige Angaben.</p><p id="qualityReviewStatus" role="status"></p><div id="qualityReport"></div></details><details class="admin-manual-entry"><summary>Papierkorb <span id="recycleBinCount" class="admin-count-badge">0</span></summary><p>Gelöschte veröffentlichte Stände können 30 Tage lang wiederhergestellt werden.</p><button id="emptyRecycleBin" class="secondary-button danger-button" type="button" disabled>Papierkorb endgültig leeren</button><p id="emptyRecycleBinStatus" role="status"></p><div id="recycleBinList"></div></details><details class="admin-manual-entry"><summary>Aktionsprotokoll</summary><div id="auditLogList"></div></details><details class="admin-manual-entry danger-zone"><summary>Alle Standdaten löschen</summary><p>Endgültig gelöscht werden alle Stände, internen Anmeldungen einschließlich Namen und E-Mail-Adressen, Abmeldungen, Abmeldephrasen, Anmeldecodes und gespeicherten Standpositionen. Adminzugänge, Termin und App-Einstellungen bleiben erhalten. Exportiere benötigte Daten vorher. Für zugeordnete Standfotos werden danach keine neuen öffentlichen Bildlinks mehr ausgegeben. Die Dateien entfernt der nächste stündliche Bereinigungslauf; vorhandene Bildlinks laufen spätestens nach fünf Minuten aus.</p><button id="prepareDeleteAll" class="primary-button danger-button" type="button">Löschung vorbereiten</button><form id="deleteAllConfirmation" hidden><p id="deleteAllPreview"></p><label>Zur zweiten Bestätigung exakt eingeben: <strong>ALLE STANDDATEN LÖSCHEN</strong><input name="confirmation" autocomplete="off" spellcheck="false" required></label><button class="primary-button danger-button" type="submit">Jetzt endgültig alle Standdaten löschen</button><button id="cancelDeleteAll" class="secondary-button" type="button">Abbrechen</button></form><p id="deleteAllStatus" role="status"></p></details></div></details><section class="admin-registration-settings" aria-labelledby="surveySettingsHeading"><div class="registration-setting-row"><div><h3 id="surveySettingsHeading">Nachbefragung aktiv</h3><p>Blendet das anonyme öffentliche Rückmeldeformular ein oder aus.</p></div><button id="surveyToggle" class="registration-switch" type="button" role="switch" aria-checked="false" aria-label="Nachbefragung aktiv" aria-describedby="surveySettingsStatus" disabled><span aria-hidden="true"></span></button></div><p id="surveySettingsStatus" class="admin-message" role="status">Einstellung wird geladen …</p></section><details class="admin-manual-entry"><summary>Nachbefragung <span id="surveyResponseCount" class="admin-count-badge">0</span></summary><div id="adminSurveyResults"></div><div class="admin-actions"><button id="deleteSurveyResponses" class="primary-button danger-button" type="button" disabled>Alle Antworten der Nachbefragung löschen</button></div><p id="deleteSurveyStatus" role="status"></p></details></div>
       </div>
     </section>
-  </main>
-  <footer class="app-footer" aria-label="Kontakt und Ortsverein"><a class="footer-icon" href="mailto:flohmarkt@dudenhofen.org" aria-label="Kontakt für nachträgliche Anmeldung oder Löschung: flohmarkt@dudenhofen.org" title="Kontakt: flohmarkt@dudenhofen.org – Nachträgliche Anmeldung oder Löschung"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a><a class="footer-icon" href="https://www.dudenhofen.org/" id="organizerHomepage" target="_blank" rel="noopener noreferrer" aria-label="Homepage des Ortsvereins in einem neuen Fenster öffnen" title="Homepage des Ortsvereins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/></svg></a><div class="footer-legal"><button type="button" data-legal="imprintDialog">Impressum</button><button type="button" data-legal="privacyDialog">Datenschutz</button></div></footer>
-  
+</main>
+<footer class="n-fuss" aria-label="Rechtliches"><button type="button" data-legal="imprintDialog">Impressum</button><button type="button" data-legal="privacyDialog">Datenschutz</button><a href="mailto:flohmarkt@dudenhofen.org">Kontakt</a><a href="#nachbefragung" data-page="nachbefragung" class="n-fuss-umfrage">Nachbefragung</a><a href="#admin" data-page="admin">Admin</a></footer>
 
 <dialog id="installDialog" class="install-dialog" aria-labelledby="installHeading" aria-describedby="installDescription">
   <img src="icon-192.png" width="64" height="64" alt="">
@@ -228,7 +281,9 @@
   <div id="privacyDialogText"></div>
   <div class="install-dialog-actions"><button type="button" class="secondary-button" data-legal-close>Schließen</button></div>
 </dialog>
-<div class="toast" id="toast" role="status"></div>
+
+<div class="toast" id="toast" role="status"><span></span><button type="button" hidden></button></div>
+<script src="neu-vorab.js"></script>
   <script src="app-updates.js"></script>
   <script src="leaflet.js"></script>
   <script src="supabase-js.js"></script>
@@ -238,6 +293,8 @@
   <script src="routing-client.js"></script>
   <script src="app.js?update-notice=1"></script>
   <script src="stand-edit.js"></script>
+  <script src="neu.js"></script>
   <script type="module" src="stand-photos.js"></script>
+
 </body>
 </html>
