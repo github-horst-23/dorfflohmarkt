@@ -256,6 +256,13 @@ button.n-pille{min-height:44px;border-radius:22px!important;font-weight:700!impo
 .neu .notice-section .notice-body{padding:0 0 18px;font-size:15px;color:var(--ink);line-height:1.55}
 .neu .admin-content{padding-top:calc(22px + var(--oben))}
 .neu #page-admin h1.page-title{font-size:34px;font-weight:800}
+/* The withdrawal list renders plain buttons. Same look as Freigeben / Ablehnen next to it. */
+#withdrawalRequests{margin-top:12px}
+#withdrawalRequests .admin-application{display:flex;flex-wrap:wrap;gap:9px}
+#withdrawalRequests .admin-application>:is(h3,p){flex:0 0 100%}
+#withdrawalRequests button{min-height:48px;padding:10px 14px;border:0;border-radius:14px;background:#eaf0fb;color:var(--blue);font:700 11px/1.5 'DM Sans',sans-serif;cursor:pointer}
+#withdrawalRequests [data-withdraw-approve]{background:var(--blue);color:#fff}
+#withdrawalRequests button:disabled{opacity:.55;cursor:wait}
 .n-adminbuch{display:flex;align-items:center;justify-content:space-between;min-height:52px;margin-top:18px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#f8faff;color:var(--ink);font:700 16px/1.35 Manrope,sans-serif;text-decoration:none}
 .n-adminbuch::after{content:'';width:9px;height:9px;border:solid var(--blue);border-width:2.5px 2.5px 0 0;transform:rotate(45deg);margin-right:4px;flex:none}
 
