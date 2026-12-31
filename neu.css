@@ -341,8 +341,12 @@ button.n-pille{min-height:44px;border-radius:22px!important;font-weight:700!impo
 @media(max-width:899px){.n-mit-detail .n-knoepfe{display:none}}
 
 /* explainer videos */
-.n-videos .n-reihen{padding:0 0 14px}
-.n-videos .n-reihe{min-height:54px}
+.neu .notice-section.n-videos:last-of-type{border-bottom:0}
+.neu .notice-section:has(+h2){border-bottom:1px solid var(--line)}
+.neu .n-videos>summary{display:flex;align-items:center;gap:14px;min-height:62px}
+.neu .n-videos>summary span{flex:1}
+.n-videos .n-reihen{padding:0 0 14px 38px}
+.n-videos .n-reihe{min-height:50px}
 .neu .n-video{width:min(calc(100vw - 24px),calc((100dvh - 110px)*.5625),440px);max-width:none;max-height:none;padding:0;overflow:hidden;background:#fff}
 .n-video::backdrop{background:rgba(0,20,40,.72)}
 .n-video header{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 18px}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-app-version="dorfflohmarkt-v135">
+<html lang="de" data-app-version="dorfflohmarkt-v136">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -26,6 +26,7 @@
   <symbol id="i-zurueck" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
   <symbol id="i-geh" viewBox="0 0 24 24"><circle cx="13" cy="4" r="1.800"/><path d="m9 21 2.500-6L14 17l1 4M11.500 15l1-6-4 2-1 3M12.500 9l2.500 3 3 .5"/></symbol>
   <symbol id="i-film" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></symbol>
+  <symbol id="i-buch" viewBox="0 0 24 24"><path d="M5 4.5A1.500 1.500 0 0 1 6.500 3H19v15H6.500A1.500 1.500 0 0 0 5 19.500zM5 19.500A1.500 1.500 0 0 0 6.500 21H19v-3M9 7.500h6"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
   <symbol id="i-ort" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><circle cx="12" cy="12" r="1.500"/><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22"/></symbol>
   <symbol id="i-ebene" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5"/></symbol>
@@ -194,34 +195,7 @@
   <section class="page" id="page-hinweise">
     <header class="n-kopf"><h1>Regeln und Infos</h1></header>
     <div class="n-inhalt notice-content">
-      <h2 class="n-abschnitt">Erklärvideos</h2>
-      <details class="notice-section n-videos">
-        <summary>Für Besucher</summary>
-        <div class="n-reihen">
-          <button type="button" class="n-reihe" data-video="besucher-1"><svg class="n-i"><use href="#i-film"/></svg><span>Stände finden</span></button>
-          <button type="button" class="n-reihe" data-video="besucher-2"><svg class="n-i"><use href="#i-film"/></svg><span>Stände merken</span></button>
-          <button type="button" class="n-reihe" data-video="besucher-3"><svg class="n-i"><use href="#i-film"/></svg><span>Rundweg planen</span></button>
-          <button type="button" class="n-reihe" data-video="besucher-4"><svg class="n-i"><use href="#i-film"/></svg><span>App installieren</span></button>
-          <button type="button" class="n-reihe" data-video="besucher-5"><svg class="n-i"><use href="#i-film"/></svg><span>Genauer suchen</span></button>
-          <button type="button" class="n-reihe" data-video="besucher-6"><svg class="n-i"><use href="#i-film"/></svg><span>Standfotos ansehen</span></button>
-          <button type="button" class="n-reihe" data-video="besucher-7"><svg class="n-i"><use href="#i-film"/></svg><span>Ohne Internet nutzen</span></button>
-          <button type="button" class="n-reihe" data-video="besucher-8"><svg class="n-i"><use href="#i-film"/></svg><span>Flohmarkt bewerten</span></button>
-        </div>
-      </details>
-      <details class="notice-section n-videos">
-        <summary>Für Ausrichter</summary>
-        <div class="n-reihen">
-          <button type="button" class="n-reihe" data-video="ausrichter-1"><svg class="n-i"><use href="#i-film"/></svg><span>Stand anmelden</span></button>
-          <button type="button" class="n-reihe" data-video="ausrichter-2"><svg class="n-i"><use href="#i-film"/></svg><span>Stand ändern</span></button>
-          <button type="button" class="n-reihe" data-video="ausrichter-3"><svg class="n-i"><use href="#i-film"/></svg><span>Stand abmelden</span></button>
-          <button type="button" class="n-reihe" data-video="ausrichter-4"><svg class="n-i"><use href="#i-film"/></svg><span>Standfoto hochladen</span></button>
-          <button type="button" class="n-reihe" data-video="ausrichter-5"><svg class="n-i"><use href="#i-film"/></svg><span>Regeln kurz erklärt</span></button>
-          <button type="button" class="n-reihe" data-video="ausrichter-6"><svg class="n-i"><use href="#i-film"/></svg><span>Mit Anmeldecode anmelden</span></button>
-          <button type="button" class="n-reihe" data-video="ausrichter-7"><svg class="n-i"><use href="#i-film"/></svg><span>Bestätigung sichern</span></button>
-          <button type="button" class="n-reihe" data-video="ausrichter-8"><svg class="n-i"><use href="#i-film"/></svg><span>Eigenen Stand prüfen</span></button>
-        </div>
-      </details>
-      <h2 class="n-abschnitt">Hinweise</h2>
+      <h2 class="n-abschnitt">Spielregeln</h2>
       <details class="notice-section"><summary>Verkauf und Standorte</summary><div class="notice-body"><ul>
           <li>Der Verkauf findet auf privatem Grund in den Höfen der angemeldeten Häuser statt. Dort verkaufen die Anwohner:innen private, gebrauchte Sachen.</li>
           <li>Bevor ein Haus einen Stand anmeldet, muss die Eigentümerin oder der Eigentümer die Genehmigung erteilt haben.</li>
@@ -255,7 +229,34 @@
         <details class="notice-section"><summary>Datenschutz</summary><div class="notice-body" id="privacyText"><p>Verantwortlich ist der Ortsverein Dudenhofen e.V., Carl-Zimmermann-Str. 25, 67373 Dudenhofen, <a href="mailto:vorstand@dudenhofen.org">vorstand@dudenhofen.org</a>. An diese Adresse kannst du dich auch wenden, wenn du Auskunft über deine Daten, ihre Berichtigung oder Löschung wünschst oder eine Einwilligung widerrufen möchtest. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p><p>Die App wird über GitHub Pages bereitgestellt. Beim Aufruf erhält GitHub technische Verbindungsdaten wie deine IP-Adresse; siehe <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Datenschutz bei GitHub</a>. Standdaten und Einstellungen lädt die App von Supabase, dabei fallen dort ebenfalls technische Verbindungsdaten an. Schriften und Programmbibliotheken sind Teil der App und werden nicht von anderen Anbietern geladen.</p><p>Auf deinem Gerät speichert die App deine Merkliste, die von dir abgehakten Stände sowie die zuletzt geladene öffentliche Standliste mit den Veranstaltungseinstellungen. Die Standliste wird ohne Internet höchstens 48 Stunden lang angezeigt. Du kannst diese Daten jederzeit über die Browsereinstellungen löschen.</p><p>Mit Absenden des Formulars erklärt ihr euch damit einverstanden, dass der OVD eure personenbezogenen Daten für die Durchführung des Dorfflohmarkts verarbeitet. Die Anmeldedaten werden technisch in einer Supabase-Datenbank gespeichert. Erst nach Prüfung werden Adresse und Verkaufsangaben in der öffentlichen Standliste angezeigt. Vor- und Nachnamen sowie E-Mail-Adressen bleiben privat und erscheinen dort nicht. Deine persönliche Abmeldephrase wird nur als Hash gespeichert. Abmeldeanfragen werden vom Organisationsteam geprüft; die internen Anmeldedaten werden dadurch nicht automatisch gelöscht. Nach dem Dorfflohmarkt löscht das Organisationsteam alle Anmeldedaten einschließlich Namen und E-Mail-Adressen sowie daraus erstellte Exportdateien. Freigeschaltete Admins können Anmeldedaten für die Organisation als vertrauliche Excel-Datei exportieren. Die freiwillige Nachbefragung speichert Rolle, Schulnote, Veranstaltungswünsche, Angaben zur bisherigen und künftigen Teilnahme sowie freiwillige Freitexte ohne Namen oder E-Mail-Adresse. Beim Erzeugen des druckbaren Flohmarktplans lädt der Browser einen QR-Code von api.qrserver.com; der QR-Inhalt ist ausschließlich die öffentliche App-Adresse.</p><p>Wenn die automatische Adresszuordnung aktiviert ist, werden veröffentlichte Standadressen zur Ermittlung der Kartenposition an HERE übermittelt. Namen und E-Mail-Adressen werden dabei nicht übertragen. Gültige Positionen werden vor Ablauf von 30 Tagen erneuert. Die Straßenkarte lädt Kartenbilder von OpenStreetMap; die Ansicht „Satellit / Luftbild“ lädt amtliche Luftbilder beim LVermGeo Rheinland-Pfalz. Dabei erhält der jeweilige Kartendienst technische Verbindungsdaten und den angefragten Kartenausschnitt. Weitere Informationen: <a href="https://legal.here.com/en-gb/privacy" target="_blank" rel="noreferrer">Datenschutz bei HERE</a>.</p><p>Standbetreiber können am Veranstaltungstag freiwillig ein Foto ihres Standes einreichen. Nach Prüfung durch das Organisationsteam ist es öffentlich in den Standdetails und über den Kartenpin abrufbar. Die Bilder werden in Supabase gespeichert, ohne die Standort-Metadaten des Originals zu übernehmen, und ab dem Folgetag des Flohmarkts, 0 Uhr, nicht mehr angezeigt und anschließend automatisch gelöscht. Bereits heruntergeladene Kopien lassen sich nicht zurückrufen. Bitte keine erkennbaren Personen fotografieren.</p><p>Erst beim Klick auf „Route planen“ oder auf den Standortknopf der Karte wird der aktuelle Gerätestandort mit deiner Erlaubnis abgefragt. Der Standortknopf zeigt und sortiert nur auf deinem Gerät. Bei „Route planen“ werden Standort und Positionen der gemerkten Stände zur Berechnung der Fußwege an routing.openstreetmap.de (FOSSGIS) übertragen. Der Dienst protokolliert Routenanfragen; siehe <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener noreferrer">Datenschutz und Nutzungsbedingungen</a>. Die App speichert den Gerätestandort nicht dauerhaft und überträgt ihn nicht an Supabase. Beim Öffnen der Navigationslinks erhält Google Maps die jeweiligen Routenpunkte.</p></div></details>
       
       <h2 class="n-abschnitt">App</h2>
-      <div class="n-reihen">
+      <details class="notice-section n-videos">
+        <summary><svg class="n-i"><use href="#i-film"/></svg><span>Videos für Besucher</span></summary>
+        <div class="n-reihen">
+          <button type="button" class="n-reihe" data-video="besucher-1"><span>Stände finden</span></button>
+          <button type="button" class="n-reihe" data-video="besucher-2"><span>Stände merken</span></button>
+          <button type="button" class="n-reihe" data-video="besucher-3"><span>Rundweg planen</span></button>
+          <button type="button" class="n-reihe" data-video="besucher-4"><span>App installieren</span></button>
+          <button type="button" class="n-reihe" data-video="besucher-5"><span>Genauer suchen</span></button>
+          <button type="button" class="n-reihe" data-video="besucher-6"><span>Standfotos ansehen</span></button>
+          <button type="button" class="n-reihe" data-video="besucher-7"><span>Ohne Internet nutzen</span></button>
+          <button type="button" class="n-reihe" data-video="besucher-8"><span>Flohmarkt bewerten</span></button>
+        </div>
+      </details>
+      <details class="notice-section n-videos">
+        <summary><svg class="n-i"><use href="#i-film"/></svg><span>Videos für Ausrichter</span></summary>
+        <div class="n-reihen">
+          <button type="button" class="n-reihe" data-video="ausrichter-1"><span>Stand anmelden</span></button>
+          <button type="button" class="n-reihe" data-video="ausrichter-2"><span>Stand ändern</span></button>
+          <button type="button" class="n-reihe" data-video="ausrichter-3"><span>Stand abmelden</span></button>
+          <button type="button" class="n-reihe" data-video="ausrichter-4"><span>Standfoto hochladen</span></button>
+          <button type="button" class="n-reihe" data-video="ausrichter-5"><span>Regeln kurz erklärt</span></button>
+          <button type="button" class="n-reihe" data-video="ausrichter-6"><span>Mit Anmeldecode anmelden</span></button>
+          <button type="button" class="n-reihe" data-video="ausrichter-7"><span>Bestätigung sichern</span></button>
+          <button type="button" class="n-reihe" data-video="ausrichter-8"><span>Eigenen Stand prüfen</span></button>
+        </div>
+      </details>
+      <div class="n-reihen n-app">
+        <a class="n-reihe" href="Dorfflohmarkt-Benutzerhandbuch.pdf" target="_blank" rel="noopener"><svg class="n-i"><use href="#i-buch"/></svg><span>Benutzerhandbuch (PDF)</span></a>
         <button type="button" id="installButton" class="n-reihe" hidden><svg class="n-i"><use href="#i-handy"/></svg><span>App installieren</span></button>
         <button type="button" id="openAppUpdate" class="n-reihe" hidden><svg class="n-i"><use href="#i-neu"/></svg><span>App aktualisieren</span></button>
         <button type="button" id="refreshStands" class="n-reihe" aria-busy="false"><svg class="n-i"><use href="#i-neu"/></svg><span>Standdaten aktualisieren</span></button>
