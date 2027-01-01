@@ -207,6 +207,7 @@ button.n-pille{min-height:44px;border-radius:22px!important;font-weight:700!impo
 .n-mit .form-shell form>label,.n-schritt>label,.n-schritt .form-row{margin-bottom:16px}
 .n-mit form>label:not(.consent){display:grid;gap:7px;font-weight:700}
 .neu .required-note{font-size:0}
+.neu .n-mit .consent .required-note{display:inline;white-space:normal}
 .neu .required-note::after{content:'*';font-size:17px;font-weight:700;color:var(--blue)}
 .n-mit .fixed-location{background:#f1f5fc!important;color:var(--soft)!important;font-weight:500!important}
 .n-mit .category-title{display:none}
@@ -364,3 +365,33 @@ button.n-pille{min-height:44px;border-radius:22px!important;font-weight:700!impo
 .n-video video{display:block;width:100%;aspect-ratio:9/16;background:#ffe100}
 .n-video video[hidden]{display:none}
 .n-video p{margin:0;padding:6px 18px 24px}
+
+/* first visit */
+.n-anleitung{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:12px;counter-reset:schritt}
+.n-anleitung li{counter-increment:schritt;display:flex;align-items:center;gap:12px;font-size:16px;line-height:1.35}
+.n-anleitung li::before{content:counter(schritt);flex:none;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--sun);font:800 16px var(--display)}
+@media(max-width:899px){.n-weit{display:none}}
+@media(min-width:900px){.n-eng,.neu #neuTipp{display:none}.n-anleitung{grid-template-columns:repeat(3,auto);justify-content:space-between}.n-heim{display:none}}
+#neuTipp{pointer-events:none}
+@media(max-width:899px){
+  .n-karte[data-blatt=peek] .n-griff::after{content:'Liste ansehen';float:right;margin-top:3px;color:var(--blue);font:700 15px 'DM Sans',sans-serif}
+  .n-karte[data-blatt=peek] .n-griff:has(small:not(:empty))::after{content:'Liste'}
+}
+@media(max-width:350px){.n-gesicht{right:-52px}.n-taten{gap:0 13px}.n-taten>*{font-size:14px}}
+
+/* paused app */
+.neu .app-unavailable .countdown-badge{display:none}
+@media(min-width:792px){.neu .app-unavailable{margin-inline:auto}}
+
+/* confirmation: saving comes first */
+.neu .success-state>div .secondary-button{background:var(--blue);color:#fff}
+.neu .success-state>#backToMap{margin-top:16px}
+
+/* buttons of the survey and the admin area */
+.neu #surveyForm [type=submit]{justify-content:center;text-align:center;font-size:16px;min-height:52px;width:100%}
+.neu #page-admin :is(.primary-button,.secondary-button){justify-content:center;text-align:center;font-size:14px}
+.neu #page-admin .admin-manual-entry>summary:has(.admin-count-badge){display:flex;align-items:center}
+.neu #page-admin .admin-manual-entry>summary .admin-count-badge{flex:none}
+.neu #page-admin .admin-manual-entry>:is(.admin-actions,.primary-button,.secondary-button){margin-top:14px}
+.neu #page-admin .admin-manual-entry>:is(#reloadStandPhotos,#emptyRecycleBin){margin-bottom:14px}
+.neu #page-admin .event-date-form>div .primary-button{margin-left:0}
