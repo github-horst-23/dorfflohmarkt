@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-app-version="dorfflohmarkt-v137">
+<html lang="de" data-app-version="dorfflohmarkt-v138">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -77,6 +77,7 @@
     <div class="n-oben" id="neuOben">
       <div class="n-suche"><svg class="n-i" aria-hidden="true"><use href="#i-suche"/></svg><input id="searchInput" type="search" enterkeyhint="search" autocomplete="off" placeholder="Was suchst du?" aria-label="Ware oder Straße suchen"><button id="clearSearch" type="button" aria-label="Suche löschen"><svg class="n-i"><use href="#i-x"/></svg></button></div>
       <div class="n-chips" id="filters" role="group" aria-label="Stände filtern"><button type="button" class="filter-chip selected" data-filter="Alle" aria-pressed="true">Alle</button><button type="button" class="filter-chip" data-feature="kids" aria-pressed="false">Für Kinder</button><button type="button" class="filter-chip" data-feature="food" aria-pressed="false">Essen &amp; Trinken</button><button type="button" class="filter-chip" data-feature="favorites" aria-pressed="false">Gemerkt</button><button type="button" class="filter-chip" data-filter="Kleidung" aria-pressed="false">Kleidung</button><button type="button" class="filter-chip" data-filter="Spiele, Musik, Elektronik" aria-pressed="false">Spiele, Musik, Elektronik</button><button type="button" class="filter-chip" data-filter="Fahrräder, etc." aria-pressed="false">Fahrräder</button><button type="button" class="filter-chip" data-filter="Sonstiges" aria-pressed="false">Haus, Garten, Sonstiges</button></div>
+      <p class="n-pille" id="neuTipp" hidden>Tippe auf ein Gesicht</p>
       <button type="button" class="n-pille" id="neuTourEnde" hidden>Rundweg ausblenden</button>
       <p id="basemapStatus" class="basemap-status n-pille" role="status" hidden></p>
       <p id="mapLocationStatus" class="map-location-status n-pille" aria-live="polite" hidden></p>
@@ -141,14 +142,14 @@
       <label class="other-offer">Weitere Angebote <span class="optional">OPTIONAL</span><textarea name="otherOffer" rows="2" maxlength="300" placeholder="Was bietest du sonst noch an?"></textarea></label>
     </div></details>
     <fieldset class="food-fieldset"><legend>Verpflegung anbieten? <small class="required-note">Pflichtfeld</small></legend><div class="food-options"><label><input required type="radio" name="foodAvailable" value="Ja"><span>Ja</span></label><label><input required type="radio" name="foodAvailable" value="Nein"><span>Nein</span></label></div><label class="food-details" id="foodDetails" hidden><span class="field-label">Welche Verpflegung bietest du an? <small class="required-note">Pflichtfeld</small></span><input type="text" name="foodDescription" id="foodDescription" maxlength="120" placeholder="z. B. Kaffee und Kuchen" disabled></label></fieldset>
-    <label class="consent rules-confirmation"><input required type="checkbox" name="rulesAcknowledged"><span>Ich habe die <a href="#hinweise" data-page="hinweise">wichtigen Hinweise</a> gelesen und werde sie einhalten. <small class="required-note">Pflichtfeld</small></span></label>
-    <label class="consent"><input required type="checkbox" name="consent"><span>Ich stimme zu, dass der Ortsverein Dudenhofen e.V. meine Angaben zur Organisation des Dorfflohmarkts speichert und verarbeitet. Nach dem Dorfflohmarkt werden sie wieder gelöscht. <small class="required-note">Pflichtfeld</small></span></label><button class="primary-button submit-button" type="submit">Anmeldung absenden <span>→</span></button><p class="privacy-note">Deine Anmeldung wird dem Ortsverein zur Prüfung vorgelegt. Erst nach der Freigabe erscheinen die Standdaten in der App.</p></form></details>
+    <label class="consent rules-confirmation"><input required type="checkbox" name="rulesAcknowledged"><span>Ich habe die <a href="#hinweise" data-page="hinweise">Spielregeln</a> gelesen und werde sie einhalten.&nbsp;<small class="required-note">Pflichtfeld</small></span></label>
+    <label class="consent"><input required type="checkbox" name="consent"><span>Ich stimme zu, dass der Ortsverein Dudenhofen e.V. meine Angaben zur Organisation des Dorfflohmarkts speichert und verarbeitet. Nach dem Dorfflohmarkt werden sie wieder gelöscht.&nbsp;<small class="required-note">Pflichtfeld</small></span></label><button class="primary-button submit-button" type="submit">Anmeldung absenden <span>→</span></button><p class="privacy-note">Deine Anmeldung wird dem Ortsverein zur Prüfung vorgelegt. Erst nach der Freigabe erscheinen die Standdaten in der App.</p></form></details>
       </div>
     </div>
   </section>
 
 <section class="page" id="page-nachbefragung">
-      <header class="n-kopf"><h1>Nachbefragung</h1></header>
+      <header class="n-kopf"><button type="button" class="n-zurueck n-heim" hidden><svg class="n-i"><use href="#i-zurueck"/></svg><span>Zurück</span></button><h1>Nachbefragung</h1></header>
       <div class="form-shell survey-shell">
         
         <p id="surveyAvailability" class="admin-message" role="status" hidden></p>
@@ -193,7 +194,7 @@
     </section>
 
   <section class="page" id="page-hinweise">
-    <header class="n-kopf"><h1>Regeln und Infos</h1></header>
+    <header class="n-kopf"><button type="button" class="n-zurueck n-heim" hidden><svg class="n-i"><use href="#i-zurueck"/></svg><span>Zurück</span></button><h1>Regeln und Infos</h1></header>
     <div class="n-inhalt notice-content">
       <h2 class="n-abschnitt">Spielregeln</h2>
       <details class="notice-section"><summary>Verkauf und Standorte</summary><div class="notice-body"><ul>

@@ -11,7 +11,7 @@ const layer=()=>history.state?.neu||{};
 const pushLayer=state=>history.pushState({neu:state},'');
 const currentPage=()=>{const name=location.hash.slice(1);return PAGES.includes(name)?name:'start'};
 const phase=()=>{if(countdownVisible!==true)return 'offen';const now=new Date();return now<marketDay?'vor':now<marketDayEnd?'tag':'nach'};
-let known=appActive!==null,navigated=false,here=null,hereMarker=null,tourPlan=null,tourOn=false,tourLine=null,openId=null,fitted=false;
+let known=appActive!==null,navigated=false,here=null,hereMarker=null,tourPlan=null,tourOn=false,tourLine=null,openId=null,fitted=false,opened=false;
 
 if(window.NEU_INSTALL_MARK)try{sessionStorage.removeItem('dorf-install-offer')}catch{}
 
@@ -113,6 +113,7 @@ window.renderStands=function(){keepFocus(()=>{
   $('#neuAnzahl').textContent=count(found.length);
   $('#neuSortierung').textContent=here?'die nächsten zuerst':'';
   if(tourOn){const open=tourOrder().filter(stand=>!visited().includes(stand.id)).length;$('#neuAnzahl').textContent='Dein Rundweg';$('#neuSortierung').textContent=open?`noch ${count(open)}`:'alle Stände besucht'}
+  $('#neuTipp').hidden=opened||tourOn||favorites.length>0||!found.length;
   const empty=$('#noStands');empty.hidden=found.length>0;
   empty.innerHTML=stands.length?`Dazu haben wir nichts gefunden.<button type="button" class="n-knopf n-hell" data-alles>Alle Stände zeigen</button>`:'Noch keine Stände veröffentlicht. Sobald der Ortsverein Anmeldungen freigibt, erscheinen sie hier.';
   $('#standGrid').closest('.n-liste').classList.toggle('n-ohne',!found.length);
@@ -229,7 +230,7 @@ let returnFocus=null;
 function showStand(id){
   const stand=stands.find(value=>value.id===id);if(!stand)return;
   if(openId===null)returnFocus=document.activeElement?.dataset?.stand||null;
-  openId=id;renderDetail();detail.hidden=false;$('#page-karte').classList.add('n-mit-detail');
+  openId=id;opened=true;$('#neuTipp').hidden=true;renderDetail();detail.hidden=false;$('#page-karte').classList.add('n-mit-detail');
   if(!wide.matches)setSheet('peek');
   refreshStandPins();closeLayers();
   if(townMap&&hasStandPosition(stand)&&mapVisible()){
@@ -341,8 +342,11 @@ function renderStart(){
     nach:['Schön war’s!',surveyOpen===true?'Welche Schulnote gibst du?':'Danke an alle!',
       surveyOpen===true?`<div class="n-noten" role="group" aria-label="Schulnote von eins bis sechs">${[1,2,3,4,5,6].map(value=>`<button type="button" data-note="${value}">${value}</button>`).join('')}</div><p class="n-skala"><span>sehr gut</span><span>ungenügend</span></p>`:''],
   }[now];
-  const rows=(surveyOpen===true&&now!=='nach'?row('sprech','Nachbefragung','','data-zu="nachbefragung"'):'')+row('info','Regeln und Infos','','data-zu="hinweise"');
-  const markup=`<div class="n-held"><div class="n-org"><img src="ovd-logo.png" alt="">Ortsverein Dudenhofen</div><div class="n-gesicht">${smiley}</div><h1>${hero[0]}</h1>${hero[1]?`<p>${hero[1]}</p>`:''}${hero[2]?`<div class="n-helden-knoepfe">${hero[2]}</div>`:''}</div><div class="n-inhalt"><div class="n-reihen">${rows}</div></div>`;
+  const infos=(surveyOpen===true&&now!=='nach'?row('sprech','Nachbefragung','','data-zu="nachbefragung"'):'')+row('info','Regeln und Infos','','data-zu="hinweise"');
+  // Only for newcomers: gone as soon as something is remembered.
+  const guide=n&&now!=='nach'&&!favorites.length?'<h2 class="n-abschnitt">So geht’s</h2><ol class="n-anleitung"><li>Stand auf der Karte antippen</li><li>Mit dem Stern merken</li><li>Deinen Rundweg ablaufen</li></ol>':'';
+  const rows=(guide?row('film','Kurzes Video ansehen','','data-video="besucher-1"'):'')+infos;
+  const markup=`<div class="n-held"><div class="n-org"><img src="ovd-logo.png" alt="">${now==='offen'?'Ortsverein Dudenhofen':'<span class="n-eng">Dorfflohmarkt Dudenhofen</span><span class="n-weit">Ortsverein Dudenhofen</span>'}</div><div class="n-gesicht">${smiley}</div><h1>${hero[0]}</h1>${hero[1]?`<p>${hero[1]}</p>`:''}${hero[2]?`<div class="n-helden-knoepfe">${hero[2]}</div>`:''}</div><div class="n-inhalt">${guide}<div class="n-reihen">${rows}</div></div>`;
   if(markup!==startMarkup){startMarkup=markup;$('#neuStart').innerHTML=markup}
 }
 setInterval(renderStart,60000);
@@ -350,7 +354,7 @@ setInterval(renderStart,60000);
 /* ---------- join: overview, registration in three steps, existing panels ---------- */
 const join=$('#page-anmeldung'),shell=join.querySelector('.form-shell'),form=$('#registrationForm');
 const panels={reg:'#registrationPanel',edit:'.stand-edit-panel',photo:'.stand-photo-panel',weg:'details:has(#withdrawalForm)'};
-const steps=[['Wo ist dein Stand?',''],['Was gibt es bei dir?',''],['Wer bist du?','Das sieht nur der Ortsverein.']];
+const steps=[['Wo ist dein Stand?',''],['Was gibt es bei dir?','Tippe alles an, was passt.'],['Wer bist du?','Das sieht nur der Ortsverein.']];
 for(const input of $$('#page-anmeldung .category-options input[name="category"]')){const label=input.nextElementSibling;if(label)label.textContent=shortCategory(input.value,false)}
 for(const group of $$('#page-anmeldung .category-group')){group.open=true;const title=group.querySelector('summary');title.tabIndex=-1;title.addEventListener('click',event=>event.preventDefault())}
 const stepBoxes=steps.map((_,index)=>{const box=document.createElement('div');box.className='n-schritt';box.dataset.schritt=index+1;return box});
@@ -390,6 +394,8 @@ function renderPreview(){
 }
 function nextStep(){if(!stepValid(step))return;pushLayer({view:'reg',step:step+1});renderJoin();scrollTo(0,0);$('#neuMitTitel').focus({preventScroll:true})}
 form.addEventListener('click',event=>{if(event.target.closest('[data-weiter]'))nextStep()});
+// The note about a missing choice is outdated once something is chosen.
+form.addEventListener('change',()=>$('#toast').classList.remove('show'));
 form.addEventListener('keydown',event=>{if(event.key==='Enter'&&event.target.matches('input')&&step<3){event.preventDefault();nextStep()}});
 document.addEventListener('submit',event=>{
   if(event.target!==form||registrationSubmitted)return;
@@ -410,7 +416,7 @@ function renderJoin(){
   $('#neuMitZurueck').hidden=!view;
   const closed=registrationOpen===false;
   const [title,text]=view==='reg'?(registrationSubmitted?['Geschafft!','']:wizard?[steps[step-1][0],steps[step-1][1]]:['Stand anmelden',''])
-    :{edit:['Stand ändern',''],photo:['Standfoto',''],weg:['Stand abmelden',''],'':['Mitmachen','']}[view];
+    :{edit:['Stand ändern',''],photo:['Standfoto',''],weg:['Stand abmelden',''],'':['Mitmachen',registrationOpen===true&&!registrationSubmitted?'Melde deinen Stand in drei kurzen Schritten an.':'']}[view];
   $('#neuMitTitel').textContent=title;$('#neuMitText').textContent=text;$('#neuMitText').hidden=!text;
   const main=registrationSubmitted?'<button type="button" class="n-knopf" data-ansicht-neu="reg">Deine Bestätigung ansehen</button>'
     :registrationOpen===true?'<button type="button" class="n-knopf" data-ansicht-neu="reg">Stand anmelden</button>'
@@ -418,6 +424,7 @@ function renderJoin(){
     :'<div class="n-kasten"><b>Die Anmeldung ist gerade nicht erreichbar</b><p>Bitte später noch einmal versuchen.</p></div>';
   $('#neuMitStart').innerHTML=main+`<div class="n-reihen">${photo&&!photo.hidden?row('foto','Standfoto hochladen','','data-ansicht-neu="photo"'):''}${row('stift','Stand ändern','','data-ansicht-neu="edit"')}${row('x','Stand abmelden','','data-ansicht-neu="weg"')}${row('info','Regeln und Infos','','data-zu="hinweise"')}</div>`;
   $('#neuMitStart').hidden=Boolean(view);
+  for(const label of shell.querySelectorAll('label'))for(const node of [label,...label.children].flatMap(part=>[...part.childNodes]))if(node.nodeType===3&&node.data.includes('Persönliche Lösch-/Abmeldephrase'))node.data=node.data.replace('Persönliche Lösch-/Abmeldephrase','Abmeldephrase');
 }
 $('#neuMitZurueck').addEventListener('click',()=>{if(layer().view)history.back();else renderJoin()});
 const baseRegistration=renderRegistrationAvailability;
@@ -426,7 +433,12 @@ let confirmed=false;
 const oldStep=()=>registrationSubmitted&&layer().view==='reg'&&!layer().sent;
 window.renderRegistrationAvailability=function(){
   if(registrationSubmitted&&!confirmed){confirmed=true;if(oldStep())history.replaceState({neu:{view:'reg',sent:true}},'')}
-  baseRegistration();renderJoin();renderStart();if(registrationSubmitted)setTimeout(()=>{scrollTo(0,0);renderJoin()},0);
+  baseRegistration();renderJoin();renderStart();if(registrationSubmitted)setTimeout(()=>{
+    // The phrase is shown only once, so the confirmation comes before the way to the map.
+    const map=$('#backToMap'),receipt=form.querySelector('.success-state>div');
+    if(map&&receipt){map.before(receipt);map.textContent='Zur Karte'}
+    scrollTo(0,0);renderJoin();
+  },0);
 };
 const baseSurvey=renderSurveyAvailability;
 window.renderSurveyAvailability=function(){baseSurvey();renderStart()};
@@ -451,6 +463,7 @@ function route(){
 }
 window.showPage=function(name){
   const page=PAGES.includes(name)?name:'start';navigated=true;
+  if(currentPage()!==page)for(const back of $$('.n-heim'))back.hidden=false;
   if(currentPage()===page&&location.hash){
     if(history.state)history.pushState(null,'');
     if(page==='admin')refreshAdmin();if(page==='anmeldung')loadEventSettings();
@@ -479,17 +492,19 @@ document.addEventListener('click',event=>{
 
 /* ---------- explainer videos (loaded only when opened, never stored for offline use) ---------- */
 const film=$('#videoDialog'),player=$('#videoDialog video'),filmError=$('#videoDialog p');
-$$('[data-video]').forEach(button=>button.addEventListener('click',()=>{
+for(const back of $$('.n-heim'))back.addEventListener('click',()=>history.back());
+document.addEventListener('click',event=>{
+  const button=event.target.closest('[data-video]');if(!button)return;
   $('#videoTitel').textContent=button.textContent.trim();filmError.hidden=true;player.hidden=false;
   player.src=`videos/${button.dataset.video}.mp4`;film.showModal();player.play().catch(()=>{});
-}));
+});
 player.addEventListener('error',()=>{if(player.hasAttribute('src')){filmError.hidden=false;player.hidden=true}});
 $('#videoZu').addEventListener('click',()=>film.close());
 film.addEventListener('click',event=>{if(event.target===film)film.close()});
 film.addEventListener('close',()=>{if(film.open)return;player.pause();player.removeAttribute('src');player.load()});
 
 /* ---------- state of the event ---------- */
-const baseActivity=renderAppActivity,offBox=$('#appUnavailable'),offText=offBox.querySelector('p').innerHTML,retry=document.createElement('button');
+const baseActivity=renderAppActivity,offBox=$('#appUnavailable'),offText=offBox.querySelector('p').innerHTML.replace('Die öffentlichen App-Funktionen sind pausiert. ',''),retry=document.createElement('button');
 retry.type='button';retry.className='n-knopf';retry.textContent='Erneut versuchen';offBox.append(retry);
 retry.addEventListener('click',()=>{retry.disabled=true;Promise.allSettled([loadEventSettings(),loadPublishedStands()]).then(()=>{retry.disabled=false})});
 window.renderAppActivity=function(){
@@ -497,9 +512,10 @@ window.renderAppActivity=function(){
   // Without any answer from the server the app is not paused, it just has no connection.
   // Admins enter through Infos. Only a paused app hides Infos, so the footer link then stays as the way back in.
   document.body.classList.toggle('n-pause',appActive===false);
+  const next=phase()==='vor'?`Der nächste ist am ${new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'long',year:'numeric'}).format(marketDay).replace('. ','.\u00a0')}. `:'';
   const lost=appActive===null;offBox.classList.toggle('n-ohne-netz',lost);
-  offBox.querySelector('p').innerHTML=lost?'Das Internet ist langsam oder unterbrochen. Die App versucht es von selbst weiter.':offText;
-  if(lost)offBox.querySelector('h1').textContent='Noch keine Verbindung';
+  offBox.querySelector('p').innerHTML=lost?'Das Internet ist langsam oder unterbrochen. Die App versucht es von selbst weiter.':next+offText;
+  offBox.querySelector('h1').textContent=lost?'Noch keine Verbindung':'Der Dorfflohmarkt macht gerade Pause';
   if(!known)$('#appUnavailable').hidden=true;
   $('#neuLaden').hidden=known||currentPage()==='admin';
 };
