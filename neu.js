@@ -40,6 +40,7 @@ window.renderCounts=function(){baseCounts();$('#drawerFavCount').toggleAttribute
 
 /* ---------- toast with an optional action ---------- */
 window.toast=function(text,action='',run=null){
+  text=text.replace('Einmaligen Token','Anmeldecode').replace('Tokens sind','Anmeldecodes sind').replace('Token','Anmeldecode');
   const box=$('#toast'),label=document.createElement('span'),button=document.createElement('button');
   label.textContent=text;button.type='button';button.textContent=action;button.hidden=!action;
   button.addEventListener('click',()=>{box.classList.remove('show');run?.()});
@@ -446,6 +447,123 @@ window.renderSurveyAvailability=function(){baseSurvey();renderStart()};
 new MutationObserver(()=>{const panel=shell.querySelector(panels.photo);if(Boolean(panel&&!panel.hidden)!==photoShown){photoShown=!photoShown;renderJoin()}}).observe(shell,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 let photoShown=false;
 
+/* ---------- admin: overview by task, every area on its own page ---------- */
+// The panels, buttons and messages are those of app.js. They are only moved and shown one at a time.
+const board=$('#adminDashboard'),host=document.createElement('div'),overview=document.createElement('div'),areas=document.createElement('div');
+const panelOf=selector=>$(selector).closest('details');
+const AREAS={
+  anmeldungen:['Neue Anmeldungen',['#pendingRegistrationsPanel'],'mit','#pendingRegistrationsCount'],
+  aenderungen:['Standänderungen',['#standEditAdminPanel'],'stift','#standEditCount'],
+  abmeldungen:['Abmeldungen',['#withdrawalRequests'],'x','#withdrawalCount'],
+  fotos:['Standfotos',['#standPhotoAdminPanel'],'foto','#standPhotoCount'],
+  pruefen:['Karte und Angaben prüfen',['#geocodingReportList','#qualityReport'],'karte','#geocodingReportCount,#qualityIssueCount'],
+  staende:['Alle Stände',['#adminPublishedStands'],'suche'],
+  eintragen:['Stand eintragen',['#adminManualFormHost'],'plus'],
+  code:['Anmeldecode erzeugen',['#lateTokenAdmin'],'code'],
+  papierkorb:['Papierkorb',['#recycleBinList'],'tonne'],
+  termin:['Termin und Countdown',['#eventDateForm'],'tag'],
+  drucken:['Listen und Pläne',['#adminExportPanel'],'druck'],
+  umfrage:['Ergebnisse der Nachbefragung',['#adminSurveyResults'],'sprech'],
+  protokoll:['Aktionsprotokoll',['#auditLogList'],'uhr'],
+  saison:['Saison abschließen',['#deleteAllConfirmation'],'x'],
+};
+const TASKS=['anmeldungen','aenderungen','abmeldungen','fotos','pruefen'];
+const SWITCHES={
+  anmeldung:['Anmeldung','stift','#registrationToggle','#registrationSettingsStatus',{'Neue Anmeldungen werden angenommen.':'geöffnet','Die Annahme neuer Anmeldungen ist ausgeschaltet.':'geschlossen'}],
+  nachbefragung:['Nachbefragung','sprech','#surveyToggle','#surveySettingsStatus',{'Die Nachbefragung ist öffentlich geöffnet.':'geöffnet','Die Nachbefragung ist ausgeschaltet.':'geschlossen'}],
+  app:['App','handy','#appActivityToggle','#appActivityStatus',{'Die öffentlichen App-Funktionen sind aktiv.':'für alle sichtbar','Die öffentlichen App-Funktionen sind pausiert. Der Adminbereich bleibt verfügbar.':'pausiert'}],
+};
+const areaRow=name=>`<button type="button" class="n-reihe${name==='saison'?' n-rot':''}" data-bereich="${name}">${icon(AREAS[name][2])}<span>${AREAS[name][0]}<small hidden></small></span><b class="n-zahl" hidden></b></button>`;
+const switchRow=name=>`<div class="n-reihe n-schalter" data-schalter="${name}">${icon(SWITCHES[name][1])}<span>${SWITCHES[name][0]}<small aria-hidden="true"></small></span></div>`;
+const group=(title,id,content)=>`<section class="n-gruppe" id="${id}"><h2>${title}</h2><div>${content}</div></section>`;
+overview.className='n-uebersicht';areas.className='n-bereiche';host.hidden=true;
+overview.innerHTML=group('Zu erledigen','neuAufgaben',TASKS.map(areaRow).join('')+'<p class="n-fertig" hidden>Alles erledigt</p>')
+  +group('Stände','neuStaende',['staende','eintragen','code','papierkorb'].map(areaRow).join(''))
+  +group('Flohmarkt steuern','neuSteuern',areaRow('termin')+Object.keys(SWITCHES).map(switchRow).join(''))
+  +group('Auswerten und drucken','neuAuswerten',['drucken','umfrage'].map(areaRow).join(''))
+  +group('Verwaltung','neuVerwalten',['protokoll','saison'].map(areaRow).join(''));
+for(const [name,area] of Object.entries(AREAS))for(const selector of area[1]){const panel=panelOf(selector);panel.dataset.bereich=name;areas.append(panel)}
+for(const [name,[,,toggle,status]] of Object.entries(SWITCHES)){const line=overview.querySelector(`[data-schalter="${name}"]`);$(status).classList.add('n-unsichtbar');line.append($(toggle),$(status))}
+{
+  const guide=board.querySelector('.n-adminbuch'),logout=$('#adminLogout');
+  guide.className='n-reihe n-adminbuch';guide.innerHTML=`${icon('buch')}<span>Admin-Handbuch (PDF)</span>`;
+  overview.querySelector('[data-bereich="protokoll"]').after(guide);
+  logout.textContent='Vom Adminbereich abmelden';overview.append(logout);
+  // What is left are empty frames. app.js still writes into some of them.
+  host.append(...board.childNodes);board.append(overview,areas,host);
+}
+$('#geocodingReportHeading').firstChild.data='Stände ohne Kartenposition ';
+// Selecting several entries is the exception, so its controls stay out of the way until asked for.
+for(const [panel,all] of [[panelOf('#adminApplications'),'#selectAllPending'],[panelOf('#adminPublishedStands'),'#selectAllPublished']]){
+  const button=document.createElement('button');button.type='button';button.className='secondary-button n-mehrere';button.setAttribute('aria-pressed','false');button.textContent='Mehrere auswählen';
+  panel.querySelector('.admin-list-controls').append(button);
+  button.addEventListener('click',()=>{
+    const on=panel.classList.toggle('n-auswahl');button.setAttribute('aria-pressed',String(on));button.textContent=on?'Auswahl beenden':'Mehrere auswählen';
+    if(!on){$(all).checked=false;$(all).dispatchEvent(new Event('change'))}
+  });
+}
+const set=(node,text)=>{if(node.textContent!==text)node.textContent=text};
+const hide=(node,hidden)=>{if(node.hidden!==hidden)node.hidden=hidden};
+const plain=text=>text.replace(/Einmalige[n]? Token/,'Token').replace(/Token/g,'Anmeldecode').replace(/Anmeldecode erzeugt\./,'Anmeldecode erzeugt.');
+const number=selector=>{const parts=selector.split(',').map(one=>$(one)?.textContent.trim()||'–');return parts.every(part=>/^\d+$/.test(part))?parts.reduce((sum,part)=>sum+Number(part),0):null};
+let area='',overviewScroll=0;
+function renderAdminTasks(){
+  let open=0,unknown=false;
+  for(const name of TASKS){
+    const line=overview.querySelector(`[data-bereich="${name}"]`),badge=line.querySelector('.n-zahl'),n=number(AREAS[name][3]);
+    if(n===null)unknown=true;else open+=n;
+    set(badge,n===null?'–':String(n));hide(badge,n===0);
+    // The check of map and details also holds ignored notes, so it stays reachable without tasks.
+    if(name==='pruefen'){const box=n===0?$('#neuStaende>div'):$('#neuAufgaben>div');if(line.parentNode!==box)n===0?box.append(line):box.querySelector('.n-fertig').before(line)}
+    else hide(line,n===0);
+  }
+  hide($('.n-fertig'),unknown||open>0);
+  const detail=(name,text)=>{const small=overview.querySelector(`[data-bereich="${name}"] small`);set(small,text);hide(small,!text)};
+  const bin=number('#recycleBinCount'),answers=number('#surveyResponseCount');
+  detail('staende',`${stands.length} veröffentlicht`);
+  detail('code',registrationOpen===true?'nur bei geschlossener Anmeldung':'');
+  detail('papierkorb',bin===null?'':bin?count(bin):'leer');
+  detail('termin',`${new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'long',year:'numeric'}).format(marketDay)}, Countdown ${countdownVisible===true?'an':'aus'}`);
+  detail('drucken','Standliste, Plan mit QR-Code, Excel');
+  detail('umfrage',answers===null?'':count(answers,'Antwort','Antworten'));
+  detail('saison','Alle Standdaten löschen');
+  for(const [name,[,,,status,words]] of Object.entries(SWITCHES)){const text=$(status).textContent.trim();set(overview.querySelector(`[data-schalter="${name}"] small`),words[text]||text)}
+  set($('#lateTokenAdminStatus'),plain($('#lateTokenAdminStatus').textContent));
+  for(const card of $$('#adminApplications .admin-toolbar>div:not([data-neu])')){ // Address first, it decides about the release.
+    card.dataset.neu='';const title=card.querySelector('h3'),mail=card.querySelector('a'),name=title.textContent,street=card.querySelector('p').textContent.split(' · ')[0];
+    title.textContent=streetAddress(street);card.querySelector('p').replaceChildren(name+' · ',mail);
+  }
+  const waiting=number('#pendingRegistrationsCount');
+  const head=board.hidden?'':area?(area==='anmeldungen'&&waiting?`${waiting} ${waiting===1?'wartet':'warten'} auf deine Freigabe`:''):unknown?'Aufgaben konnten nicht vollständig geladen werden':open?count(open,'offene Aufgabe','offene Aufgaben'):'';
+  set($('#neuAdminText'),head);
+}
+function renderAdmin(){
+  const wanted=board.hidden?'':layer().bereich||'',next=AREAS[wanted]?wanted:'',changed=next!==area;
+  area=next;overview.hidden=Boolean(area);areas.hidden=!area;
+  for(const panel of areas.children){const on=panel.dataset.bereich===area;panel.hidden=!on;if(panel.open!==on)panel.open=on}
+  areas.classList.toggle('n-mehrteilig',Boolean(area)&&AREAS[area][1].length>1);
+  $('#neuAdminZurueck').hidden=!area;set($('#neuAdminTitel'),area?AREAS[area][0]:'Admin');renderAdminTasks();
+  if(changed)$('#toast').classList.remove('show');
+  if(changed&&currentPage()==='admin')scrollTo({top:area?0:overviewScroll,behavior:'instant'});
+}
+function openArea(name){
+  if(!area)overviewScroll=scrollY;
+  if(area)history.replaceState({neu:{bereich:name}},'');else pushLayer({bereich:name});
+  renderAdmin();const title=$('#neuAdminTitel');title.tabIndex=-1;title.focus({preventScroll:true});
+}
+overview.addEventListener('click',event=>{const line=event.target.closest('button[data-bereich]');if(line)openArea(line.dataset.bereich)});
+$('#neuAdminZurueck').addEventListener('click',()=>history.back());
+// A panel is a page now and must not fold up.
+areas.addEventListener('click',event=>{const title=event.target.closest('summary');if(title?.parentNode.parentNode===areas)event.preventDefault()});
+// "Adresse bearbeiten" in the report: app.js has already opened the form, only its page is missing.
+areas.addEventListener('click',event=>{
+  const button=event.target.closest('[data-geocode-edit]');if(!button)return;
+  const edit=$$('.admin-stand-edit').find(node=>node.dataset.standId===button.dataset.geocodeEdit);if(!edit)return;
+  openArea('staende');edit.scrollIntoView({block:'center'});edit.querySelector('[name="address"]').focus({preventScroll:true});
+});
+new MutationObserver(renderAdminTasks).observe(board,{childList:true,characterData:true,subtree:true});
+new MutationObserver(()=>{if(board.hidden&&layer().bereich)history.replaceState(null,'');renderAdmin()}).observe(board,{attributes:true,attributeFilter:['hidden']});
+
 /* ---------- navigation ---------- */
 function route(){
   const page=currentPage();
@@ -454,6 +572,7 @@ function route(){
   $$('[data-page]').forEach(node=>{const on=node.dataset.page===page||(page==='hinweise'&&node.dataset.page==='start'&&!wide.matches);node.classList.toggle('active',on);if(node.matches('.n-tab'))on?node.setAttribute('aria-current','page'):node.removeAttribute('aria-current')});
   const notice=$('#dataFreshnessNotice');page==='karte'?$('#neuOben').append(notice):$('main').before(notice);
   if(page==='anmeldung')renderJoin();
+  if(page==='admin')renderAdmin();
   if(page==='karte'){
     setSheet(sheet);if(townMap)requestAnimationFrame(()=>{townMap.invalidateSize({pan:false});applyStartupMapView()});
     const id=layer().stand;if(id&&id!==openId)showStand(id);else if(!id&&openId)closeStand();

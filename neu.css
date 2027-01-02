@@ -395,3 +395,47 @@ button.n-pille{min-height:44px;border-radius:22px!important;font-weight:700!impo
 .neu #page-admin .admin-manual-entry>:is(.admin-actions,.primary-button,.secondary-button){margin-top:14px}
 .neu #page-admin .admin-manual-entry>:is(#reloadStandPhotos,#emptyRecycleBin){margin-bottom:14px}
 .neu #page-admin .event-date-form>div .primary-button{margin-left:0}
+
+/* admin: overview and pages */
+.neu #page-admin .admin-content{max-width:756px;padding:4px 18px 32px}
+.neu #page-admin .admin-login{margin-top:20px}
+.neu #adminDashboard{border:0;padding:0;box-shadow:none;background:none;border-radius:0}
+.neu .n-gruppe h2{font:800 20px/1.2 var(--display);margin:24px 0 8px;color:var(--ink)}
+.n-gruppe>div{border:1px solid var(--line);border-radius:18px;padding:0 14px}
+.n-gruppe .n-reihe{min-height:58px;gap:13px}
+.n-gruppe .n-reihe:not([hidden]):not(.n-reihe:not([hidden])~.n-reihe){border-top:0}
+.n-gruppe .n-reihe[hidden]{display:none}
+.n-gruppe .n-reihe .n-zahl{background:var(--sun);color:var(--ink);min-width:28px;height:28px;line-height:28px;border-radius:14px;font-size:14px;flex:none}
+.n-gruppe .n-schalter::after{display:none}
+.n-gruppe .n-schalter .registration-switch{margin-left:auto;flex:none}
+.n-gruppe .n-rot{color:#a8201f}
+.neu .n-gruppe .n-adminbuch{margin:0;border-width:1px 0 0;border-radius:0;background:none;justify-content:flex-start;font:500 16px/1.35 'DM Sans',sans-serif;padding:9px 0}
+.n-fertig{margin:0;min-height:58px;display:flex;align-items:center;font-weight:700;color:var(--leaf)}
+.n-fertig[hidden]{display:none}
+.neu #page-admin #adminLogout{width:100%;margin-top:28px;min-height:52px;font-size:16px;border-radius:16px}
+.neu .n-bereiche>.admin-manual-entry{margin:16px 0 0;padding:0;border:0;background:none;border-radius:0}
+.neu .n-bereiche>.admin-manual-entry[hidden]{display:none}
+.n-bereiche:not(.n-mehrteilig)>details>summary{display:none!important}
+.n-mehrteilig>details>summary{cursor:default;pointer-events:none}
+.neu .n-mehrteilig>details>summary{font:800 20px/1.25 var(--display);padding-right:0}
+.neu .n-mehrteilig>details>summary::after{display:none}
+.neu .n-mehrteilig>details+details{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}
+.n-bereiche .admin-application{border-radius:18px}
+.neu .n-bereiche #adminApplications h3{font:800 20px/1.2 var(--display)}
+.n-bereiche #adminApplications .admin-pending{display:none}
+.n-bereiche :is(#adminApplications,#adminStandPhotos,#standEditRequests,#withdrawalRequests) .admin-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.neu #page-admin .n-bereiche .admin-actions button{width:100%;grid-column:auto;margin:0}
+.n-bereiche #adminExportPanel .admin-actions{display:grid}
+.n-bereiche .admin-application .tag{font-size:14px;padding:5px 10px}
+.n-bereiche #adminApplications .admin-toolbar{justify-content:flex-start}
+.n-bereiche :is(#standEditRequests,#adminManualFormHost){margin-top:14px}
+.n-bereiche #withdrawalRequests .admin-application>button{flex:1 1 45%}
+.n-bereiche details:has(>.admin-list-controls):not(.n-auswahl) :is(.admin-list-controls label,.admin-select,#approveAllPending,#deleteSelectedPublished){display:none}
+.neu #page-admin .n-bereiche .admin-actions button{min-height:48px}
+.neu #page-admin .danger-zone{color:var(--ink)}
+@media(min-width:900px){
+  .neu #page-admin:has(#adminDashboard:not([hidden]) .n-uebersicht:not([hidden])) :is(.admin-content,.n-kopf>*){max-width:1060px}
+  .neu #page-admin:has(#adminDashboard:not([hidden]) .n-uebersicht:not([hidden])) .admin-content{padding-inline:max(0px,calc((1116px - 100vw)/2))}
+  .neu #page-admin:has(.n-uebersicht:not([hidden])) #adminDashboard:not([hidden]) .n-uebersicht{columns:2;column-gap:36px}
+  .n-gruppe{break-inside:avoid;padding-top:24px}.neu .n-gruppe h2{margin-top:0}
+}
